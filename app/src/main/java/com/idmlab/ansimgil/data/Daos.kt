@@ -76,3 +76,15 @@ interface VoiceClipDao {
     @Query("DELETE FROM voice_clips")
     suspend fun deleteAll(): Int
 }
+
+@Dao
+interface ConditionCheckDao {
+    @Query("SELECT * FROM condition_checks ORDER BY createdAt DESC LIMIT :limit")
+    fun observeRecent(limit: Int): Flow<List<ConditionCheckEntity>>
+
+    @Upsert
+    suspend fun upsert(entity: ConditionCheckEntity)
+
+    @Query("SELECT COUNT(*) FROM condition_checks WHERE id = :id")
+    suspend fun count(id: String): Int
+}

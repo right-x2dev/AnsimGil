@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.idmlab.ansimgil.service.report.PlanShareSelection
 import com.idmlab.ansimgil.service.report.PlanShareSource
+import com.idmlab.ansimgil.service.report.ReportShareSource
 import com.idmlab.ansimgil.service.report.ShareComposer
 import com.idmlab.ansimgil.ui.AnsimColors
 import com.idmlab.ansimgil.ui.BigButton
@@ -26,19 +27,29 @@ import com.idmlab.ansimgil.ui.SwitchRow
  */
 @Composable
 fun PlanSharePanel(
-    source: PlanShareSource,
+    source: PlanShareSource?,
     selection: PlanShareSelection,
     onSelectionChange: (PlanShareSelection) -> Unit,
+    report: ReportShareSource? = null,
 ) {
     val context = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val payload = ShareComposer.composePlan(selection, source)
+    // 원본이 없는 항목은 화면에도 보이지 않고 출력에도 들어가지 않는다.
+    val payload = ShareComposer.compose(selection, source, report)
 
-    SwitchRow("어떤 길로 가는지", selection.routeChoice, { onSelectionChange(selection.copy(routeChoice = it)) })
-    SwitchRow("주의 구간 이름", selection.zoneNames, { onSelectionChange(selection.copy(zoneNames = it)) })
-    SwitchRow("주의하는 이유", selection.zoneReasons, { onSelectionChange(selection.copy(zoneReasons = it)) })
-    SwitchRow("목적지 이름", selection.destinationName, { onSelectionChange(selection.copy(destinationName = it)) })
+    if (source != null) {
+        SwitchRow("어떤 길로 가는지", selection.routeChoice, { onSelectionChange(selection.copy(routeChoice = it)) })
+        SwitchRow("주의 구간 이름", selection.zoneNames, { onSelectionChange(selection.copy(zoneNames = it)) })
+        SwitchRow("주의하는 이유", selection.zoneReasons, { onSelectionChange(selection.copy(zoneReasons = it)) })
+        SwitchRow("목적지 이름", selection.destinationName, { onSelectionChange(selection.copy(destinationName = it)) })
+    }
+    if (report != null) {
+        SwitchRow("월간 운전 요약", selection.monthlySummary, { onSelectionChange(selection.copy(monthlySummary = it)) },
+            description = report.originLabel)
+        SwitchRow("이전 기간 대비 변화", selection.periodChange, { onSelectionChange(selection.copy(periodChange = it)) },
+            description = report.originLabel)
+    }
 
     InfoCard {
         Text("보낼 내용 미리보기", style = MaterialTheme.typography.titleMedium)

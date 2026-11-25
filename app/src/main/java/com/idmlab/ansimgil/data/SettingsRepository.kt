@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.idmlab.ansimgil.domain.DemoScenario
+import com.idmlab.ansimgil.domain.PledgeSettings
+import com.idmlab.ansimgil.domain.PledgeType
 import com.idmlab.ansimgil.service.report.PlanShareSelection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -32,6 +34,7 @@ data class AppSettings(
     val fixtureVersion: Int,
     val voiceConsent: VoiceConsent?,
     val planShare: PlanShareSelection,
+    val pledges: PledgeSettings,
 )
 
 class SettingsRepository(private val store: DataStore<Preferences>) {
@@ -53,6 +56,16 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
                 zoneNames = p[SHARE_ZONE_NAMES] ?: false,
                 zoneReasons = p[SHARE_ZONE_REASONS] ?: false,
                 destinationName = p[SHARE_DESTINATION] ?: false,
+                monthlySummary = p[SHARE_MONTHLY] ?: false,
+                periodChange = p[SHARE_CHANGE] ?: false,
+            ),
+            pledges = PledgeSettings(
+                enabled = buildSet {
+                    if (p[PLEDGE_DAYTIME] == true) add(PledgeType.DAYTIME)
+                    if (p[PLEDGE_TWO_HOURS] == true) add(PledgeType.MAX_TWO_HOURS)
+                    if (p[PLEDGE_NEAR_HOME] == true) add(PledgeType.NEAR_HOME)
+                },
+                radiusKm = p[PLEDGE_RADIUS]?.takeIf { it in PLEDGE_RADII } ?: 10,
             ),
         )
     }
@@ -91,7 +104,23 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             it[SHARE_ZONE_NAMES] = selection.zoneNames
             it[SHARE_ZONE_REASONS] = selection.zoneReasons
             it[SHARE_DESTINATION] = selection.destinationName
+            it[SHARE_MONTHLY] = selection.monthlySummary
+            it[SHARE_CHANGE] = selection.periodChange
         }
+    }
+
+    suspend fun setPledge(type: PledgeType, enabled: Boolean) {
+        val key = when (type) {
+            PledgeType.DAYTIME -> PLEDGE_DAYTIME
+            PledgeType.MAX_TWO_HOURS -> PLEDGE_TWO_HOURS
+            PledgeType.NEAR_HOME -> PLEDGE_NEAR_HOME
+        }
+        store.edit { it[key] = enabled }
+    }
+
+    suspend fun setPledgeRadius(km: Int) {
+        if (km !in PLEDGE_RADII) return
+        store.edit { it[PLEDGE_RADIUS] = km }
     }
 
     /** 시연 초기화: 공유 설정과 배속만 기본값으로. 녹음 동의·시작 모드는 유지. */
@@ -101,6 +130,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             it.remove(SHARE_ZONE_NAMES)
             it.remove(SHARE_ZONE_REASONS)
             it.remove(SHARE_DESTINATION)
+            it.remove(SHARE_MONTHLY)
+            it.remove(SHARE_CHANGE)
             it.remove(SPEED)
         }
     }
@@ -125,5 +156,12 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         private val SHARE_ZONE_NAMES = booleanPreferencesKey("share_zone_names")
         private val SHARE_ZONE_REASONS = booleanPreferencesKey("share_zone_reasons")
         private val SHARE_DESTINATION = booleanPreferencesKey("share_destination")
+        private val SHARE_MONTHLY = booleanPreferencesKey("share_monthly_summary")
+        private val SHARE_CHANGE = booleanPreferencesKey("share_period_change")
+        private val PLEDGE_DAYTIME = booleanPreferencesKey("pledge_daytime")
+        private val PLEDGE_TWO_HOURS = booleanPreferencesKey("pledge_two_hours")
+        private val PLEDGE_NEAR_HOME = booleanPreferencesKey("pledge_near_home")
+        private val PLEDGE_RADIUS = intPreferencesKey("pledge_radius_km")
+        val PLEDGE_RADII = listOf(5, 10, 20)
     }
 }

@@ -12,6 +12,7 @@ enum class PhraseId(val text: String, val recordable: Boolean) {
     CLOSE_CUSTOM("앞에 등록한 주의 구간이에요. 속도를 줄여 주세요.", true),
     TRIP_START("안내를 시작할게요.", false),
     ARRIVED("목적지에 도착했어요.", false),
+    REST_REMINDER("두 시간 동안 운전했어요. 안전한 곳에 멈춘 뒤 쉬어 가세요.", false),
 }
 
 enum class GuidanceStage(val thresholdMeters: Double, val label: String) {

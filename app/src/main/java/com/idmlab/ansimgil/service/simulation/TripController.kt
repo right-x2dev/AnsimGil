@@ -9,6 +9,7 @@ import com.idmlab.ansimgil.domain.GuidanceCue
 import com.idmlab.ansimgil.domain.GuidanceEngine
 import com.idmlab.ansimgil.domain.Maneuver
 import com.idmlab.ansimgil.domain.PhraseId
+import com.idmlab.ansimgil.domain.RestReminder
 import com.idmlab.ansimgil.domain.RoutePlan
 import com.idmlab.ansimgil.domain.SimulationMath
 import com.idmlab.ansimgil.domain.TripEndStatus
@@ -47,7 +48,12 @@ data class TripSnapshot(
     val savedRecordId: String? = null,
     val guidanceTargetCount: Int = 0,
     val maneuvers: List<Maneuver> = emptyList(),
+    /** 시연 도구로 더한 '이미 연속 운전한 시간'(초). 실제 운전 시간이 아니다. */
+    val continuousOffsetSeconds: Double = 0.0,
+    val restNoticeShown: Boolean = false,
 ) {
+    val continuousDrivingSeconds: Double get() = continuousOffsetSeconds + scenarioElapsedSeconds
+
     val lengthMeters: Double get() = plan?.lengthMeters ?: 0.0
     val totalScenarioSeconds: Double get() = (plan?.minutes ?: 0) * 60.0
     val remainingMeters: Double get() = (lengthMeters - progressMeters).coerceAtLeast(0.0)
@@ -162,6 +168,15 @@ class TripController(
         return true
     }
 
+    /** 시연 도구: 연속 운전 2시간 직전으로 가정한다(가상 시간). 휴식 안내는 주행마다 한 번만 나온다. */
+    fun simulateNearTwoHours(): Boolean {
+        val s = _snapshot.value
+        if (!TripStateMachine.isActive(s.state) || s.restNoticeShown) return false
+        val target = RestReminder.CONTINUOUS_LIMIT_SECONDS - 10.0
+        _snapshot.value = s.copy(continuousOffsetSeconds = (target - s.scenarioElapsedSeconds).coerceAtLeast(0.0))
+        return true
+    }
+
     private fun startTicker() {
         stopTicker()
         ticker = scope.launch {
@@ -191,6 +206,19 @@ class TripController(
         val progress = SimulationMath.progressMeters(elapsed, s.totalScenarioSeconds, s.lengthMeters)
         val cue = e.onProgress(progress)
         var next = s.copy(progressMeters = progress, scenarioElapsedSeconds = elapsed)
+        if (RestReminder.shouldNotify(s.continuousDrivingSeconds, next.continuousDrivingSeconds, s.restNoticeShown)) {
+            next = next.copy(restNoticeShown = true)
+            val sessionId = s.sessionId
+            voice.play(
+                VoiceRequest(
+                    key = "rest-$sessionId",
+                    phraseId = PhraseId.REST_REMINDER,
+                    choice = VoiceChoice.DEFAULT,
+                    priority = AudioService.PRIORITY_GENERAL,
+                    stillValid = { _snapshot.value.sessionId == sessionId && _snapshot.value.state == TripState.RUNNING },
+                ),
+            )
+        }
         if (cue != null) {
             next = next.copy(
                 lastCue = cue,

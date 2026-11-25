@@ -26,6 +26,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.idmlab.ansimgil.R
 import com.idmlab.ansimgil.data.AppSettings
+import com.idmlab.ansimgil.feature.benefits.BenefitsScreen
+import com.idmlab.ansimgil.feature.benefits.ParkingScreen
+import com.idmlab.ansimgil.feature.benefits.PledgesScreen
+import com.idmlab.ansimgil.feature.benefits.StoreScreen
+import com.idmlab.ansimgil.feature.benefits.SubscriptionScreen
 import com.idmlab.ansimgil.feature.family.FamilyScreen
 import com.idmlab.ansimgil.feature.history.HistoryScreen
 import com.idmlab.ansimgil.feature.home.HomeScreen
@@ -34,6 +39,7 @@ import com.idmlab.ansimgil.feature.navigation.ArrivalScreen
 import com.idmlab.ansimgil.feature.navigation.DriveScreen
 import com.idmlab.ansimgil.feature.onboarding.OnboardingScreen
 import com.idmlab.ansimgil.feature.planning.CompareScreen
+import com.idmlab.ansimgil.feature.planning.DepartureScreen
 import com.idmlab.ansimgil.feature.planning.DestinationScreen
 import com.idmlab.ansimgil.feature.settings.SettingsScreen
 import com.idmlab.ansimgil.feature.voice.VoiceScreen
@@ -54,6 +60,12 @@ object Routes {
     const val ARRIVAL = "arrival"
     const val VOICE = "voice"
     const val SETTINGS = "settings"
+    const val DEPARTURE = "departure"
+    const val PLEDGES = "pledges"
+    const val SUBSCRIPTION = "subscription"
+    const val BENEFITS = "benefits"
+    const val PARKING = "parking"
+    const val STORE = "store"
 
     fun zoneEdit(zoneId: String?): String = if (zoneId == null) "zone_edit" else "zone_edit?zoneId=$zoneId"
 }
@@ -117,16 +129,13 @@ fun AnsimGilRoot(container: AppContainer) {
                     onCompare = { nav.navigate(Routes.COMPARE) },
                     onZones = { nav.navigate(Routes.ZONES) },
                     onResumeDrive = { nav.navigate(Routes.DRIVE) },
+                    onDeparture = { nav.navigate(Routes.DEPARTURE) },
                 )
             }
             composable(Routes.HISTORY) { HistoryScreen() }
             composable(Routes.FAMILY) { FamilyScreen() }
             composable(Routes.MORE) {
-                MoreScreen(
-                    onZones = { nav.navigate(Routes.ZONES) },
-                    onVoice = { nav.navigate(Routes.VOICE) },
-                    onSettings = { nav.navigate(Routes.SETTINGS) },
-                )
+                MoreScreen(onOpen = { route -> nav.navigate(route) })
             }
             composable(Routes.DESTINATION) {
                 DestinationScreen(
@@ -159,6 +168,7 @@ fun AnsimGilRoot(container: AppContainer) {
                     onBack = { nav.popBackStack() },
                     onDrive = { nav.navigate(Routes.DRIVE) },
                     onAddZone = { nav.navigate(Routes.zoneEdit(null)) },
+                    onDeparture = { nav.navigate(Routes.DEPARTURE) },
                     onChangeDestination = {
                         nav.navigate(Routes.DESTINATION) { popUpTo(Routes.HOME) }
                     },
@@ -182,6 +192,19 @@ fun AnsimGilRoot(container: AppContainer) {
                 )
             }
             composable(Routes.VOICE) { VoiceScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.DEPARTURE) {
+                DepartureScreen(
+                    onBack = { nav.popBackStack() },
+                    onCompare = {
+                        if (!nav.popBackStack(Routes.COMPARE, inclusive = false)) nav.navigate(Routes.COMPARE)
+                    },
+                )
+            }
+            composable(Routes.PLEDGES) { PledgesScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.SUBSCRIPTION) { SubscriptionScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.BENEFITS) { BenefitsScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.PARKING) { ParkingScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.STORE) { StoreScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     onBack = { nav.popBackStack() },

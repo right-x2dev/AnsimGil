@@ -373,6 +373,7 @@ class AudioService(
             PhraseId.CLOSE_CUSTOM -> R.raw.phrase_close_custom
             PhraseId.TRIP_START -> R.raw.phrase_trip_start
             PhraseId.ARRIVED -> R.raw.phrase_arrived
+            PhraseId.REST_REMINDER -> R.raw.phrase_rest_reminder
         }
     }
 }

@@ -2,6 +2,7 @@ package com.idmlab.ansimgil.app
 
 import android.content.Context
 import com.idmlab.ansimgil.data.AppDatabase
+import com.idmlab.ansimgil.data.ConditionRepository
 import com.idmlab.ansimgil.data.FavoriteRepository
 import com.idmlab.ansimgil.data.SettingsRepository
 import com.idmlab.ansimgil.data.TripRepository
@@ -14,6 +15,8 @@ import com.idmlab.ansimgil.service.audio.AudioService
 import com.idmlab.ansimgil.service.route.FixtureRouteProvider
 import com.idmlab.ansimgil.service.route.RouteProvider
 import com.idmlab.ansimgil.service.simulation.TripController
+import com.idmlab.ansimgil.service.weather.ExampleWeatherProvider
+import com.idmlab.ansimgil.service.weather.WeatherProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,8 +38,11 @@ class AppContainer(context: Context) {
     val tripRepository = TripRepository(database.tripDao(), io)
     val voiceRepository = VoiceRepository(database.voiceClipDao(), File(appContext.filesDir, VOICE_DIR), io)
     val settingsRepository = SettingsRepository(appContext.settingsDataStore)
+    val conditionRepository = ConditionRepository(database.conditionDao(), io)
 
     val routeProvider: RouteProvider = FixtureRouteProvider()
+    /** P2에서 실제 제공자로 바꿀 때도 화면은 isExample로 '예시 날씨' 표시를 결정한다. */
+    val weatherProvider: WeatherProvider = ExampleWeatherProvider(clock)
     val audioService = AudioService(appContext, voiceRepository, appScope)
     val tripController = TripController(appScope, audioService, tripRepository, clock)
     val planning = PlanningState()

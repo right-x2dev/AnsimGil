@@ -32,6 +32,7 @@ fun CompareScreen(
     onDrive: () -> Unit,
     onAddZone: () -> Unit,
     onChangeDestination: () -> Unit,
+    onDeparture: () -> Unit,
 ) {
     val container = appContainer()
     val vm: CompareViewModel = viewModel(factory = viewModelFactory { initializer { CompareViewModel(container) } })
@@ -62,6 +63,7 @@ fun CompareScreen(
                 val avoid = cmp.avoidance
                 Text("${s.destinationLabel}까지", style = MaterialTheme.typography.titleLarge)
                 OriginTag("예시 도로 · 예시 소요시간(교통 예측 아님)")
+                SecondaryButton("출발 시간·컨디션 확인", onClick = onDeparture)
 
                 val routes = buildList {
                     add(DiagramRoute(cmp.baseline.candidate.points, AnsimColors.RouteBase, dashed = true, label = "기존"))

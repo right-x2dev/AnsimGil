@@ -35,17 +35,38 @@
 2. `.\gradlew.bat assembleDebug` 컴파일 오류 수정 → APK 생성.
 3. `testDebugUnitTest`, `lintDebug` 실행·수정.
 4. 실기기 설치, 장면 A·B 확인, T01~T23 기록.
-5. P1(F08~F15) 구현.
+5. P1 화면 실기기 확인 → P2(실제 위치·지도·날씨) 비용·범위 설명 후 결정.
 
 ### 사용자가 할 일
 - 노트북: Android Studio 설치(Standard), 프로젝트 열기.
 - 휴대폰: 개발자 옵션·USB 디버깅 켜기, 연결 시 허용.
 - (선택) 클라우드에서 빌드하려면 조직 관리자 설정의 코드 실행 허용 도메인에 maven.google.com, dl.google.com, repo.maven.apache.org, repo1.maven.org, plugins.gradle.org, plugins-artifacts.gradle.org, services.gradle.org, downloads.gradle.org 추가.
 
+## 2026-11-26 · P1 코드 작성 (Claude, 클라우드 Cowork 세션)
+
+사용자 요청: 노트북 없이 P1 기능 추가. 네트워크는 여전히 막혀 Gradle 빌드 불가.
+
+### 만든 것
+- domain: `Departure.kt`(출발 추천·컨디션·휴식 안내), `Baseline.kt`(기준선 비교·예시 기록), `BusinessExamples.kt`(운전 약속·예시 점수·주차장·용품·구독 구상)
+- service: `ExampleWeatherProvider`(예시 날씨), `ShareComposer`에 월간 요약·기간 변화 항목 추가
+- data: `condition_checks` 테이블(Room, DB 버전 1 유지 — 아직 설치된 적 없음), 운전 약속·공유 항목 DataStore 키
+- 화면: 출발 준비, 내 기록(기준선·예시 비교·컨디션), 가족 공유(리포트 항목·가족 보기 예시), 운전 약속, 요금제 안내, 안심 노력 혜택, 쉬운 주차장, 안전용품·이동 지원. 더보기 메뉴 정리
+- 길안내: 연속 운전 2시간 휴식 안내(1회) + 시연 도구, 번들 음원 1개 추가
+- 노션 '기능·차별점' 페이지를 참고해 문구 방향을 맞춤. 명세서와 다른 표현(예: 인지능력 향상)은 명세서 기준으로 쓰지 않음
+
+### 실제로 실행한 시험
+| 명령 | 결과 |
+|---|---|
+| kotlinc 2.2.20: domain + report + weather/route/location 제공자 + test 컴파일 | 성공 |
+| JUnit 4.13.2: 4개 시험 클래스 | **43개 통과** (P1 16개 추가: T14 자정·일몰·과거 시각, T15 거리 보정·0km·기준 0회, T16 출처 혼합 거부, T18 리포트 필드) |
+
+### 실행하지 못한 것
+- Gradle 빌드·Lint·기기 시험·APK — 미실행. Compose 화면 코드 컴파일 미확인.
+
 ## 완료 확인 항목 현황 (T01~T23)
 
 | ID | 상태 |
 |---|---|
-| T04, T05, T06, T07, T08, T09, T17, T18 | 순수 계산 단위 시험 통과 (기기 미확인) |
+| T04, T05, T06, T07, T08, T09, T14, T15, T16(계산 부분), T17, T18 | 순수 계산 단위 시험 통과 (기기 미확인) |
 | T02, T03 | 기기 시험 코드 작성(ZoneStorageTest), 미실행 |
 | 나머지 | 미실행 |

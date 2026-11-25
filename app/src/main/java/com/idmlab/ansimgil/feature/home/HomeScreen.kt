@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.idmlab.ansimgil.app.Routes
 import com.idmlab.ansimgil.app.appContainer
 import com.idmlab.ansimgil.data.StartMode
 import com.idmlab.ansimgil.domain.DemoScenario
@@ -35,6 +36,7 @@ fun HomeScreen(
     onCompare: () -> Unit,
     onZones: () -> Unit,
     onResumeDrive: () -> Unit,
+    onDeparture: () -> Unit,
 ) {
     val container = appContainer()
     val zones by container.zoneRepository.zones.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -72,6 +74,12 @@ fun HomeScreen(
         }
         message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = AnsimColors.Caution) }
 
+        InfoCard {
+            Text("출발 전 안내", style = MaterialTheme.typography.titleMedium)
+            Text("해 지기 전에 도착하는 출발 시각과 오늘 컨디션을 확인해요.", style = MaterialTheme.typography.bodyMedium)
+            SecondaryButton("출발 시간·컨디션 확인", onClick = onDeparture)
+        }
+
         SectionTitle("내가 등록한 주의 구간")
         if (zones.isEmpty()) {
             Text("아직 등록한 구간이 없어요. 부담되는 길을 등록하면 다음 외출에서 피하거나 미리 안내해 드려요.",
@@ -90,10 +98,19 @@ fun HomeScreen(
 }
 
 @Composable
-fun MoreScreen(onZones: () -> Unit, onVoice: () -> Unit, onSettings: () -> Unit) {
+fun MoreScreen(onOpen: (String) -> Unit) {
     ScreenColumn(title = "더보기") {
-        SecondaryButton("주의 구간 관리", onClick = onZones)
-        SecondaryButton("음성 관리", onClick = onVoice)
-        SecondaryButton("설정", onClick = onSettings)
+        SectionTitle("운전 준비")
+        SecondaryButton("주의 구간 관리", onClick = { onOpen(Routes.ZONES) })
+        SecondaryButton("출발 시간·컨디션", onClick = { onOpen(Routes.DEPARTURE) })
+        SecondaryButton("운전 약속", onClick = { onOpen(Routes.PLEDGES) })
+        SecondaryButton("음성 관리", onClick = { onOpen(Routes.VOICE) })
+        SectionTitle("서비스 안내")
+        SecondaryButton("요금제 안내", onClick = { onOpen(Routes.SUBSCRIPTION) })
+        SecondaryButton("안심 노력 혜택 구상", onClick = { onOpen(Routes.BENEFITS) })
+        SecondaryButton("쉬운 주차장 (예시)", onClick = { onOpen(Routes.PARKING) })
+        SecondaryButton("안전용품·이동 지원", onClick = { onOpen(Routes.STORE) })
+        SectionTitle("앱")
+        SecondaryButton("설정", onClick = { onOpen(Routes.SETTINGS) })
     }
 }

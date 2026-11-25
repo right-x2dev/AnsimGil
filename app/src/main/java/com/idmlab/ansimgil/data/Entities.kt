@@ -68,3 +68,15 @@ data class VoiceClipEntity(
     val enabled: Boolean,
     val createdAt: Long,
 )
+
+/** 30초 컨디션 체크. 사용자 입력(SELF_REPORTED)이며 진단 결과가 아니다. 미응답은 null. */
+@Entity(tableName = "condition_checks")
+data class ConditionCheckEntity(
+    @PrimaryKey val id: String,
+    val createdAt: Long,
+    val sleep: Int?,
+    val body: Int?,
+    val dizzy: Int?,
+    val skipped: Boolean,
+    val origin: String,
+)
