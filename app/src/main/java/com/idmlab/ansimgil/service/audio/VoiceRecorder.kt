@@ -1,9 +1,12 @@
 package com.idmlab.ansimgil.service.audio
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
 import java.io.File
 
 /**
@@ -20,6 +23,8 @@ class VoiceRecorder(private val context: Context) {
     /** 성공하면 true. 실패하면 자원을 정리하고 false. */
     fun start(target: File, onMaxDuration: () -> Unit): Boolean {
         release()
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (!granted) return false
         val r = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             MediaRecorder(context)
         } else {
