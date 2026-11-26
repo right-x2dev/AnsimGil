@@ -116,7 +116,7 @@ fun DriveScreen(onArrived: () -> Unit, onExit: () -> Unit) {
             }
         }
 
-        if (cueVisible && cue != null) {
+        if (cueVisible) {
             InfoCard(
                 container = AnsimColors.CautionContainer,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

@@ -69,10 +69,54 @@
 - 화면·Android 코드 정밀 점검(API 서명, import, Lint 오류 가능성). 수정: 녹음 시작 전 마이크 권한 확인 추가(VoiceRecorder).
 - 이 점검은 사람이 읽는 검토이며 컴파일을 대신하지 않는다.
 
+## 2026-11-27 · 첫 Gradle 빌드·단위 시험·Lint (Claude Code, Windows 노트북 로컬)
+
+### 환경 점검 (실제 실행함)
+| 항목 | 결과 |
+|---|---|
+| OS | Windows 11 Home 10.0.26200, x64, 메모리 16GB, C: 여유 약 131GB |
+| JDK | Android Studio 내장 JBR `openjdk 25.0.4` (`C:\Program Files\Android\Android Studio\jbr`) |
+| Android SDK | `%LOCALAPPDATA%\Android\Sdk` — platforms `android-37.0`, build-tools `36.0.0`·`37.0.0`, platform-tools 있음 |
+| Gradle | Wrapper 9.6.0 배포본 내려받아져 있음 |
+| 네트워크 | 이 노트북에서는 Google Maven·Maven Central 접속 가능(의존성 내려받기 성공) |
+
+버전 카탈로그(AGP 9.5.0, Kotlin 2.4.20, KSP 2.3.7, Compose BOM 2026.09.00, Room 2.8.5 등)는 **바꾸지 않았고** 그대로 모두 내려받아져 빌드됨.
+
+### 실제로 실행한 명령과 결과
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat assembleDebug        # 1회차
+.\gradlew.bat assembleDebug        # 2회차(경고 정리 후)
+.\gradlew.bat testDebugUnitTest
+.\gradlew.bat lintDebug
+```
+| 명령 | 결과 |
+|---|---|
+| `assembleDebug` 1회차 | **BUILD SUCCESSFUL** (1분 8초). 컴파일 오류 없음. Kotlin 경고 1개: `DriveScreen.kt:119` 조건이 항상 참 |
+| 수정 | `DriveScreen.kt:119` `if (cueVisible && cue != null)` → `if (cueVisible)` (`cueVisible` 안에 이미 null 확인이 있음) |
+| `assembleDebug` 2회차 | **BUILD SUCCESSFUL**, Kotlin 경고 0. APK `app\build\outputs\apk\debug\app-debug.apk` (약 14MB) |
+| `testDebugUnitTest` | **BUILD SUCCESSFUL. 43개 통과, 실패 0** (GuidanceEngineTest 11, P1LogicTest 16, RouteAndGeometryTest 11, TripAndShareTest 5) |
+| `lintDebug` | **BUILD SUCCESSFUL. 오류 0, 경고 7** (보고서 `app\build\reports\lint-results-debug.html`) |
+
+Lint 경고 7개 (그대로 둠):
+- 버전 안내 4개: Gradle 9.9.2, AGP 9.5.3, Compose BOM 2026.11.01, Kotlin compose 플러그인 2.4.21이 나와 있음. 현재 조합으로 빌드·시험이 통과했으므로 올리지 않음(올리면 README 버전 표 갱신과 재검증 필요).
+- `VoiceViewModel.kt:145` EmptySuperCall(`super.onCleared()` 호출 불필요) — 동작 영향 없음.
+- `res/mipmap-anydpi-v26` ObsoleteSdkInt(minSdk 26이라 `-v26` 불필요) — 동작 영향 없음.
+- `colors.xml:3` `ansim_primary` 미사용 — 동작 영향 없음.
+
+참고: `gradle/gradle-daemon-jvm.properties`(Android Studio가 만든 데몬 JVM 25 지정 파일)는 git에 아직 올리지 않음.
+
+### 실행하지 못한 것
+- `connectedDebugAndroidTest`, 실기기·에뮬레이터 설치, 음성 재생·녹음, T01~T23 기기 확인 — **미실행** (휴대폰 미연결).
+
+### 다음 순서
+1. 휴대폰 USB 연결(USB 디버깅 허용) → APK 설치 → `connectedDebugAndroidTest`(T02·T03).
+2. 장면 A·B 실기기 확인, T01~T23 기록.
+
 ## 완료 확인 항목 현황 (T01~T23)
 
 | ID | 상태 |
 |---|---|
-| T04, T05, T06, T07, T08, T09, T14, T15, T16(계산 부분), T17, T18 | 순수 계산 단위 시험 통과 (기기 미확인) |
+| T04, T05, T06, T07, T08, T09, T14, T15, T16(계산 부분), T17, T18 | 순수 계산 단위 시험 통과 — 2026-11-27 Gradle `testDebugUnitTest`로도 통과 (기기 미확인) |
 | T02, T03 | 기기 시험 코드 작성(ZoneStorageTest), 미실행 |
 | 나머지 | 미실행 |
