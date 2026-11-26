@@ -4,7 +4,7 @@
 지도 키·유료 계정·네트워크 없이 **앱에 들어 있는 예시 도로 그림과 음성**으로 시연합니다.
 
 > **현재 상태 (2026-11-27)**: P0·P1 코드 작성 완료. Windows 노트북에서 `assembleDebug`·`testDebugUnitTest`(43개 통과)·`lintDebug`(오류 0, 경고 7)를 실제로 실행해 통과했고 debug APK를 만들었습니다.
-> 실기기·에뮬레이터 설치와 T01~T23 기기 확인은 아직 하지 않았습니다. 진행 기록은 [docs/PROGRESS.md](docs/PROGRESS.md)에 있습니다.
+> Galaxy S10 5G(Android 12)에 설치해 기기 시험(1개)과 장면 A·B를 확인했습니다. 음성 녹음(T11~T13)·녹화(T23)는 아직입니다. 진행 기록은 [docs/PROGRESS.md](docs/PROGRESS.md)에 있습니다.
 
 ## 기본 정보
 
