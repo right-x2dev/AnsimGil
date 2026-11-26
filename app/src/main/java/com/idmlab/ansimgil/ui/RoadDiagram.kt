@@ -15,9 +15,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +48,7 @@ data class DiagramZone(
 )
 
 /** 도식 좌표 ↔ 화면 좌표 변환. y축은 위가 북쪽이다. */
-private class DiagramTransform(width: Float, height: Float, padding: Float) {
+internal class DiagramTransform(width: Float, height: Float, padding: Float) {
     private val minX = -300.0
     private val maxX = 8500.0
     private val minY = -1800.0
@@ -85,7 +86,10 @@ fun RoadDiagram(
     onTap: ((DiagramPoint) -> Unit)? = null,
 ) {
     val measurer = rememberTextMeasurer()
-    val labelStyle = TextStyle(fontSize = 13.sp, color = AnsimColors.Text, fontWeight = FontWeight.SemiBold)
+    // 그림 속 글자는 시스템 글자 크기를 따르되, 너무 커지면 그림을 덮으므로 상한을 둔다.
+    val fontScale = LocalDensity.current.fontScale
+    val labelSize = if (fontScale > MAX_LABEL_FONT_SCALE) (LABEL_SP * MAX_LABEL_FONT_SCALE / fontScale).sp else LABEL_SP.sp
+    val labelStyle = TextStyle(fontSize = labelSize, color = AnsimColors.Text, fontWeight = FontWeight.SemiBold)
     val tapModifier = if (onTap != null) {
         Modifier.pointerInput(onTap) {
             detectTapGestures { offset ->
@@ -108,35 +112,56 @@ fun RoadDiagram(
 
         // 바탕 도로
         DemoScenario.roadPolylines.forEach { line ->
-            drawPolyline(t, line, AnsimColors.Road, 14.dp.toPx(), dashed = false)
+            drawPolyline(t, line, AnsimColors.Road, ROAD_WIDTH.toPx(), dashed = false)
         }
         // 경로
         routes.forEach { r ->
             val w = if (r.emphasized) 7.dp.toPx() else 4.dp.toPx()
             drawPolyline(t, r.points, r.color.copy(alpha = if (r.emphasized) 1f else 0.5f), w, r.dashed)
         }
+        val px = DiagramPx(
+            roadHalf = ROAD_WIDTH.toPx() / 2,
+            dot = 7.dp.toPx(),
+            placeReach = 12.dp.toPx(),
+            zoneMin = ZONE_MIN_RADIUS.toPx(),
+            gap = 3.dp.toPx(),
+        )
         // 주의 구간
         zones.forEach { z ->
             val c = t.toScreen(z.center)
-            val r = max(t.meters(z.radiusMeters), 10.dp.toPx())
-            val color = if (z.active) AnsimColors.Caution else AnsimColors.Outline
+            val r = max(t.meters(z.radiusMeters), px.zoneMin)
+            val color = zoneColor(z)
             drawCircle(color.copy(alpha = 0.18f), radius = r, center = c)
             drawCircle(color, radius = r, center = c, style = Stroke(width = 3.dp.toPx()))
-            safeText(measurer, "! " + z.name, topLeft = Offset(c.x - r, c.y + r + 2.dp.toPx()), style = labelStyle.copy(color = color))
         }
         // 장소
         DemoScenario.places.forEach { p ->
             val c = t.toScreen(p.point)
-            drawCircle(AnsimColors.Text, radius = 7.dp.toPx(), center = c)
+            drawCircle(AnsimColors.Text, radius = px.dot, center = c)
             drawCircle(AnsimColors.Surface, radius = 4.dp.toPx(), center = c)
-            safeText(measurer, p.name, topLeft = Offset(c.x - 20.dp.toPx(), c.y - 26.dp.toPx()), style = labelStyle)
         }
-        // 경로 이름
-        routes.forEach { r ->
-            val label = r.label ?: return@forEach
-            val mid = r.points.getOrNull(r.points.size / 2) ?: return@forEach
-            val o = t.toScreen(mid)
-            safeText(measurer, label, topLeft = Offset(o.x + 6.dp.toPx(), o.y - 22.dp.toPx()), style = labelStyle.copy(color = r.color))
+        // 글자: 도로·점·다른 글자와 겹치지 않는 자리에 놓는다.
+        val layouts = mutableMapOf<String, TextLayoutResult>()
+        fun layoutOf(text: String) = layouts.getOrPut(text) { measurer.measure(text, labelStyle) }
+        val labels = layoutDiagramLabels(
+            width = size.width,
+            height = size.height,
+            toScreen = { p -> t.toScreen(p).let { it.x to it.y } },
+            meters = t::meters,
+            px = px,
+            roads = DemoScenario.roadPolylines,
+            routes = routes,
+            zones = zones,
+            places = DemoScenario.places,
+            measure = { text -> layoutOf(text).size.let { it.width.toFloat() to it.height.toFloat() } },
+        )
+        labels.forEach { l ->
+            val color = when (l.kind) {
+                LabelKind.PLACE -> AnsimColors.Text
+                LabelKind.ZONE -> zoneColor(zones[l.index])
+                LabelKind.ROUTE -> routes[l.index].color
+            }
+            drawText(layoutOf(l.text), color = color, topLeft = Offset(l.box.left, l.box.top))
         }
         selectedPoint?.let { sp ->
             val c = t.toScreen(sp)
@@ -152,13 +177,12 @@ fun RoadDiagram(
     }
 }
 
-/** 글자가 그림 밖으로 나가면 drawText가 실패할 수 있어 위치를 그림 안으로 맞춘다. */
-private fun DrawScope.safeText(measurer: TextMeasurer, text: String, topLeft: Offset, style: TextStyle) {
-    val maxX = (size.width - 80.dp.toPx()).coerceAtLeast(0f)
-    val maxY = (size.height - 20.dp.toPx()).coerceAtLeast(0f)
-    val p = Offset(topLeft.x.coerceIn(0f, maxX), topLeft.y.coerceIn(0f, maxY))
-    drawText(measurer, text, topLeft = p, style = style)
-}
+private fun zoneColor(z: DiagramZone): Color = if (z.active) AnsimColors.Caution else AnsimColors.Outline
+
+private val ROAD_WIDTH = 14.dp
+private val ZONE_MIN_RADIUS = 10.dp
+private const val LABEL_SP = 13f
+private const val MAX_LABEL_FONT_SCALE = 1.5f
 
 private fun DrawScope.drawPolyline(
     t: DiagramTransform,
