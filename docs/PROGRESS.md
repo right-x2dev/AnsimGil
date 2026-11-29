@@ -239,6 +239,27 @@ Lint 경고 7개 (그대로 둠):
 - Gradle 빌드·Lint·기기 확인 — 미실행(클라우드 세션은 Android 빌드 불가). 노트북에서 `assembleDebug` → `lintDebug` → 폰 설치로 확인 필요.
 - 글꼴(Noto Sans KR)은 앱에 넣지 않음. 기기 기본 한국어 글꼴 사용.
 
+## 2026-11-29 · 디자인 패치 빌드·설치 확인 (Claude Code, Windows 노트북 + USB 휴대폰)
+
+사용자 상황: 독서실(소리·말 불가). 요청: 빌드·Lint 확인 후 미디어 음량 0으로 내리고 설치. 녹음 삭제 금지, `connectedDebugAndroidTest` 금지.
+
+### 실제로 실행한 명령과 결과
+| 명령 | 결과 |
+|---|---|
+| `git status` | 추적 파일 변경 없음(`gradle/gradle-daemon-jvm.properties`만 미추적) |
+| `git switch -c design` → `git am --3way ..\AnsimGil_setup\design_2026-11-29.patch` | 충돌 없이 적용(커밋 e7aafb8) |
+| `.\gradlew.bat assembleDebug` (JAVA_HOME = Android Studio JBR) | **BUILD SUCCESSFUL**, Kotlin 경고 0. 수정할 오류 없음 |
+| `.\gradlew.bat lintDebug` | **BUILD SUCCESSFUL. 오류 0, 경고 7** — 이전과 같은 항목(EmptySuperCall, 버전 안내 4, ObsoleteSdkInt, 미사용 `ansim_primary`). 새 경고 없음 |
+| `.\gradlew.bat testDebugUnitTest` (JVM 단위 시험, 기기 안 씀) | **50개 통과, 실패 0** |
+| `adb devices -l` | 처음 `unauthorized` → adb 재시작·케이블 재연결 후 `device`. 작업 중 연결이 몇 번 끊겼다 붙음(transport id 바뀜) |
+| `adb shell cmd media_session volume --stream 3 --set 0` | 미디어 음량 0/15 확인(설치 전·후 모두 0) |
+| `adb shell run-as com.idmlab.ansimgil ls -l files/voice` (설치 전) | 녹음 1개 `CLOSE_NARROW_VIEW_*.m4a` 89,010바이트 |
+| `adb install -r app\build\outputs\apk\debug\app-debug.apk` | **Success** (lastUpdateTime 2026-11-29 18:24:30) |
+| 같은 `ls` (설치 후) | 녹음 1개 그대로(같은 이름·크기·시각) |
+
+- 코드 수정 없음(디자인·기능 코드 모두). `connectedDebugAndroidTest` 실행 안 함.
+- 앱을 실행하거나 화면을 조작하지 않음 → **새 디자인을 기기 화면으로 확인하지는 않음**. 글꼴 1.5배에서 길안내 초록 카드·홈 버튼 줄바꿈, 경로 그림 새 바탕색에서 글자 대비는 다음에 눈으로 확인 필요.
+
 ## 다음 세션에서 이어갈 일 (2026-11-27 새벽 중단 시점)
 
 현재 상태: 작업 트리 깨끗(커밋 완료, `gradle/gradle-daemon-jvm.properties`만 미추적). 휴대폰에 최신 APK 설치됨.
