@@ -1,6 +1,7 @@
 package com.idmlab.ansimgil.feature.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -105,15 +107,21 @@ fun DriveScreen(onArrived: () -> Unit, onExit: () -> Unit) {
     ) {
         OriginTag("모의주행 · ${plan.kind.title} · 예시 도로")
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BigArrow(direction)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(actionText, style = MaterialTheme.typography.headlineLarge)
-                Text("남은 거리 ${formatDistance(trip.remainingMeters)}", style = MaterialTheme.typography.titleMedium)
-                Text("남은 시간 약 ${formatMinutes(trip.remainingScenarioSeconds)}", style = MaterialTheme.typography.titleMedium)
-                if (eta != null) Text("도착 예정 ${eta.format(timeFormat)} (예시 시간)", style = MaterialTheme.typography.bodyMedium, color = AnsimColors.TextSub)
-            }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(AnsimColors.Primary, RoundedCornerShape(28.dp))
+                .padding(20.dp),
+        ) {
+            BigArrow(direction, size = 112.dp, color = AnsimColors.OnPrimary)
+            Spacer(Modifier.width(16.dp))
+            Text(actionText, style = MaterialTheme.typography.headlineLarge, color = AnsimColors.OnPrimary)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("남은 거리 ${formatDistance(trip.remainingMeters)}", style = MaterialTheme.typography.titleMedium)
+            Text("남은 시간 약 ${formatMinutes(trip.remainingScenarioSeconds)}", style = MaterialTheme.typography.titleMedium)
+            if (eta != null) Text("도착 예정 ${eta.format(timeFormat)} (예시 시간)", style = MaterialTheme.typography.bodyMedium, color = AnsimColors.TextSub)
         }
 
         if (cueVisible) {

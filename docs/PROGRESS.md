@@ -225,6 +225,20 @@ Lint 경고 7개 (그대로 둠):
 | 예시 주행 | 출발 → 남은 거리 감소 → 주행 종료 정상 |
 위치 권한: 이번 버전은 매니페스트에 RECORD_AUDIO만 선언, 위치 권한 요청 없음 → 위치 거절 시험은 해당 없음(P2에서 실제 위치를 붙일 때 다시 확인).
 
+## 2026-11-29 · 디자인 적용 (design 브랜치, Claude 클라우드 세션 — 빌드 미실행)
+
+사용자 요청: 기능은 건드리지 말고 디자인만. 방향 '따뜻하고 친근하게'. 시안: https://claude.ai/artifact/WBzAjiqVTwr1rxV4o4o65b
+
+### 바꾼 것 (디자인 코드만, 기능·로직 변경 없음)
+- `ui/Theme.kt`: 색 토큰 교체(바탕 #FBF6EE, Primary #1F5F5B, 주의 #9A3A0B/#FDE7D3/테두리 #C2410C, 글자 #2B2420/#5E534A 등), 새 토큰(MapBackground·CardBorder·ButtonBorder·Warm·TagBackground), 모서리 둥글기(Shapes), 제목 굵기 ExtraBold, 하단 탭 선택 표시 색
+- `ui/Components.kt`: 큰 버튼 둥글기 18, 보조 버튼 2dp 테두리·흰 바탕, 카드는 그림자 대신 테두리(주의 카드 3dp 진한 테두리), 예시 꼬리표를 알약 모양으로
+- `ui/RoadDiagram.kt`: 도로 그림 바탕색만 MapBackground로
+- 화면 3곳 스타일: 길안내 방향 표시를 초록 카드로(남은 거리·시간은 아래로), 홈의 병원·시장·집 버튼 모양, 홈 '출발 전 안내'·가족 보기 예시 카드를 따뜻한 색으로
+
+### 실행하지 못한 것
+- Gradle 빌드·Lint·기기 확인 — 미실행(클라우드 세션은 Android 빌드 불가). 노트북에서 `assembleDebug` → `lintDebug` → 폰 설치로 확인 필요.
+- 글꼴(Noto Sans KR)은 앱에 넣지 않음. 기기 기본 한국어 글꼴 사용.
+
 ## 다음 세션에서 이어갈 일 (2026-11-27 새벽 중단 시점)
 
 현재 상태: 작업 트리 깨끗(커밋 완료, `gradle/gradle-daemon-jvm.properties`만 미추적). 휴대폰에 최신 APK 설치됨.

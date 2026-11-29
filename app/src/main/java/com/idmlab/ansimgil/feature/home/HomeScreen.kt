@@ -1,8 +1,11 @@
 package com.idmlab.ansimgil.feature.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,7 +25,6 @@ import com.idmlab.ansimgil.domain.Place
 import com.idmlab.ansimgil.domain.TripStateMachine
 import com.idmlab.ansimgil.domain.TripState
 import com.idmlab.ansimgil.ui.AnsimColors
-import com.idmlab.ansimgil.ui.AnsimDimens
 import com.idmlab.ansimgil.ui.BigButton
 import com.idmlab.ansimgil.ui.InfoCard
 import com.idmlab.ansimgil.ui.OriginTag
@@ -68,13 +70,16 @@ fun HomeScreen(
                     onClick = { choose(place) },
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = AnsimDimens.ButtonHeight),
+                        .heightIn(min = 84.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(2.dp, AnsimColors.CardBorder),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = AnsimColors.Surface, contentColor = AnsimColors.Text),
                 ) { Text(label, style = MaterialTheme.typography.labelLarge) }
             }
         }
         message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = AnsimColors.Caution) }
 
-        InfoCard {
+        InfoCard(container = AnsimColors.Warm) {
             Text("출발 전 안내", style = MaterialTheme.typography.titleMedium)
             Text("해 지기 전에 도착하는 출발 시각과 오늘 컨디션을 확인해요.", style = MaterialTheme.typography.bodyMedium)
             SecondaryButton("출발 시간·컨디션 확인", onClick = onDeparture)

@@ -1,5 +1,7 @@
 package com.idmlab.ansimgil.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -48,6 +51,7 @@ fun BigButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AnsimDimens.ButtonHeight),
+        shape = RoundedCornerShape(AnsimDimens.ButtonRadius),
         colors = ButtonDefaults.buttonColors(containerColor = AnsimColors.Primary, contentColor = AnsimColors.OnPrimary),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
@@ -67,6 +71,9 @@ fun SecondaryButton(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AnsimDimens.MinTouch),
+        shape = RoundedCornerShape(AnsimDimens.SecondaryRadius),
+        border = BorderStroke(2.dp, if (enabled) AnsimColors.ButtonBorder else AnsimColors.CardBorder),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = AnsimColors.Surface, contentColor = AnsimColors.Text),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
@@ -89,12 +96,20 @@ fun InfoCard(
     container: Color = AnsimColors.Surface,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // 그림자 대신 테두리로 구분한다. 주의 카드는 진한 테두리로 색 말고도 구분되게 한다.
+    val border = when (container) {
+        AnsimColors.Surface -> BorderStroke(2.dp, AnsimColors.CardBorder)
+        AnsimColors.CautionContainer -> BorderStroke(3.dp, AnsimColors.CautionBorder)
+        else -> null
+    }
     Card(
         modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(AnsimDimens.CardRadius),
         colors = CardDefaults.cardColors(containerColor = container),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = border,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }
 
@@ -135,9 +150,10 @@ fun OriginTag(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = AnsimColors.OnPrimaryContainer,
+        color = AnsimColors.TextSub,
         modifier = modifier
-            .padding(vertical = 2.dp),
+            .background(AnsimColors.TagBackground, RoundedCornerShape(50))
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }
 

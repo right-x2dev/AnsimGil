@@ -68,7 +68,7 @@ fun FamilyScreen() {
 
         SectionTitle("가족 보기 예시")
         val payload = ShareComposer.compose(selection, plan, report)
-        InfoCard(container = AnsimColors.SurfaceAlt) {
+        InfoCard(container = AnsimColors.Warm) {
             OriginTag("같은 휴대폰에서 보는 예시 화면")
             if (payload == null) {
                 Text("가족에게 보이는 내용이 없어요", style = MaterialTheme.typography.bodyLarge, color = AnsimColors.TextSub)

@@ -108,7 +108,7 @@ fun RoadDiagram(
             .then(tapModifier),
     ) {
         val t = DiagramTransform(size.width, size.height, 24.dp.toPx())
-        drawRect(AnsimColors.SurfaceAlt)
+        drawRect(AnsimColors.MapBackground)
 
         // 바탕 도로
         DemoScenario.roadPolylines.forEach { line ->
