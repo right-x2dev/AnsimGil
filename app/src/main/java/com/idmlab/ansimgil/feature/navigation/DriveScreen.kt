@@ -202,6 +202,10 @@ fun DriveScreen(onArrived: () -> Unit, onExit: () -> Unit) {
                     toolMessage = if (controller.jumpToNextCue()) "다음 안내 지점 바로 앞으로 옮겼어요"
                     else "이 경로에서 남은 안내가 없어요"
                 }, enabled = TripStateMachine.isActive(trip.state))
+                SecondaryButton("주의 구간 바로 앞으로 건너뛰기", onClick = {
+                    toolMessage = if (controller.skipAheadPastCues()) "구간 150m 앞으로 건너뛰었어요. 지나친 안내는 생략돼요"
+                    else "이 경로에서 건너뛸 안내 지점이 없어요"
+                }, enabled = TripStateMachine.isActive(trip.state))
                 SecondaryButton("연속 운전 2시간 직전으로 가정", onClick = {
                     toolMessage = if (controller.simulateNearTwoHours()) "가상 시간으로 1시간 59분 50초 운전한 것으로 두었어요"
                     else "이번 주행에서는 이미 휴식 안내가 나왔거나 주행 중이 아니에요"

@@ -124,4 +124,16 @@ class GuidanceEngineTest {
         val r02 = engine(DemoScenario.R02, listOf(j01))
         assertNull(r02.nextCuePoint(0.0))
     }
+
+    @Test
+    fun t08_skip_ahead_point_jumps_over_earlier_stages() {
+        val e = engine(DemoScenario.R01, listOf(j01))
+        val point = e.skipAheadPoint(0.0)!!
+        assertEquals(5850.0, point, 1e-6)
+        val cue = e.onProgress(point)!!
+        assertEquals(GuidanceStage.CLOSE_200M, cue.stage) // 1km·500m는 밀려 나오지 않음
+        assertNull(e.onProgress(point + 5.0))
+        assertNull(e.skipAheadPoint(point))
+        assertNull(engine(DemoScenario.R02, listOf(j01)).skipAheadPoint(0.0))
+    }
 }

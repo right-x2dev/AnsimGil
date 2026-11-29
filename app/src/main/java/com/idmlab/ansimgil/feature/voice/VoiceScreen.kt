@@ -186,7 +186,7 @@ fun VoiceScreen(onBack: () -> Unit) {
     confirmDelete?.let { p ->
         ConfirmDialog(
             title = "녹음 삭제",
-            message = "이 문구의 가족 녹음을 지울까요? 이후에는 기본 음성으로 안내해요.",
+            message = "“${p.text}”\n이 문구의 가족 녹음을 지울까요? 이후에는 기본 음성으로 안내해요.",
             confirmText = "삭제",
             onConfirm = {
                 confirmDelete = null

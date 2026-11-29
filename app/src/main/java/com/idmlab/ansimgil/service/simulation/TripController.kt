@@ -168,6 +168,23 @@ class TripController(
         return true
     }
 
+    /**
+     * 시연 도구: 다음 주의 구간 150m 앞으로 위치를 크게 건너뛴다(위치 도약 확인용).
+     * 건너뛴 1km·500m 안내는 엔진이 생략하고 지금 유효한 안내 하나만 낸다.
+     */
+    fun skipAheadPastCues(): Boolean {
+        val s = _snapshot.value
+        val e = engine ?: return false
+        if (!TripStateMachine.isActive(s.state)) return false
+        val target = e.skipAheadPoint(s.progressMeters) ?: return false
+        voice.stopAll()
+        _snapshot.value = s.copy(
+            progressMeters = target,
+            scenarioElapsedSeconds = SimulationMath.elapsedForProgress(target, s.totalScenarioSeconds, s.lengthMeters),
+        )
+        return true
+    }
+
     /** 시연 도구: 연속 운전 2시간 직전으로 가정한다(가상 시간). 휴식 안내는 주행마다 한 번만 나온다. */
     fun simulateNearTwoHours(): Boolean {
         val s = _snapshot.value
