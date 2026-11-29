@@ -225,6 +225,21 @@ Lint 경고 7개 (그대로 둠):
 | 예시 주행 | 출발 → 남은 거리 감소 → 주행 종료 정상 |
 위치 권한: 이번 버전은 매니페스트에 RECORD_AUDIO만 선언, 위치 권한 요청 없음 → 위치 거절 시험은 해당 없음(P2에서 실제 위치를 붙일 때 다시 확인).
 
+## 2026-11-29 · 남은 작은 문제 수정 + 위치 도약 시연 도구 (master)
+
+### 바꾼 것
+- 홈: 출발 전(READY) 주행은 '진행 중인 모의주행'이 아니라 '출발 전인 모의주행이 있어요' + '길안내 화면으로 가기'로 따로 표시.
+- 음성 관리: '녹음 삭제' 확인 창 첫 줄에 지울 문장을 보여줌.
+- 내 기록 예시 비교: 기간을 고정일(12월 1일) 대신 앱 시계의 오늘 전날까지로 잡음(수치는 그대로). 오늘이 11월 29일이면 최근 30일 = 10월 30일~11월 28일. 미래 날짜가 보이지 않음.
+- 길안내 시연 도구 '주의 구간 바로 앞으로 건너뛰기': 다음 구간 150m 앞으로 위치를 한 번에 옮김(T08 기기 확인용). `GuidanceEngine.skipAheadPoint`, `TripController.skipAheadPastCues`. 안내 판단 규칙은 바꾸지 않음.
+- 시험 2개 추가: `t08_skip_ahead_point_jumps_over_earlier_stages`, `example_periods_end_before_today_and_keep_values`.
+
+### 실제로 실행한 명령과 결과
+| 명령 | 결과 |
+|---|---|
+| `.\gradlew.bat assembleDebug testDebugUnitTest` | **BUILD SUCCESSFUL**, Kotlin 경고 0, 단위 시험 **52개 통과, 실패 0** |
+| `.\gradlew.bat lintDebug` | 오류 0, 경고 7(이전과 같은 항목) |
+
 ## 다음 세션에서 이어갈 일 (2026-11-27 새벽 중단 시점)
 
 현재 상태: 작업 트리 깨끗(커밋 완료, `gradle/gradle-daemon-jvm.properties`만 미추적). 휴대폰에 최신 APK 설치됨.

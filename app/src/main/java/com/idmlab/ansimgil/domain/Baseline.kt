@@ -88,14 +88,21 @@ object BaselineCalculator {
         firstMeasuredDate?.let { it..it.plusDays(BASELINE_DAYS - 1) }
 }
 
-/** 월간 그래프·비교용 예시 자료(명세 10장). 실제 측정 기록과 별도로 둔다. 기준일은 시연용으로 고정. */
+/**
+ * 월간 그래프·비교용 예시 자료(명세 10장). 실제 측정 기록과 별도로 둔다.
+ * 수치는 고정이고, 기간은 기준일(화면에서는 앱 시계의 오늘) 전날까지로 잡아 미래 날짜가 보이지 않게 한다.
+ */
 object ExampleRecords {
+    /** 시험용 고정 기준일. */
     val REFERENCE_DATE: LocalDate = LocalDate.of(2026, 12, 1)
 
-    val previous = PeriodStats(
+    val previous: PeriodStats get() = previousFor(REFERENCE_DATE)
+    val recent: PeriodStats get() = recentFor(REFERENCE_DATE)
+
+    fun previousFor(referenceDate: LocalDate) = PeriodStats(
         label = "이전 30일",
-        start = REFERENCE_DATE.minusDays(60),
-        endInclusive = REFERENCE_DATE.minusDays(31),
+        start = referenceDate.minusDays(60),
+        endInclusive = referenceDate.minusDays(31),
         distanceKm = 600.0,
         hardAccelCount = 12,
         hardBrakeCount = 18,
@@ -103,10 +110,10 @@ object ExampleRecords {
         origin = DataOrigin.FIXTURE,
     )
 
-    val recent = PeriodStats(
+    fun recentFor(referenceDate: LocalDate) = PeriodStats(
         label = "최근 30일",
-        start = REFERENCE_DATE.minusDays(30),
-        endInclusive = REFERENCE_DATE.minusDays(1),
+        start = referenceDate.minusDays(30),
+        endInclusive = referenceDate.minusDays(1),
         distanceKm = 600.0,
         hardAccelCount = 9,
         hardBrakeCount = 12,

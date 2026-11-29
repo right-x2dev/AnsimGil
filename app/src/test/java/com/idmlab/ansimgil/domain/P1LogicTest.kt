@@ -206,4 +206,18 @@ class P1LogicTest {
         assertEquals(30, DepartureAdvisor.TARGET_BEFORE_SUNSET.toMinutes())
         assertEquals(Duration.ofHours(6), DepartureAdvisor.MAX_WEATHER_AGE)
     }
+
+    @Test
+    fun example_periods_end_before_today_and_keep_values() {
+        val today = LocalDate.of(2026, 11, 29)
+        val prev = ExampleRecords.previousFor(today)
+        val rec = ExampleRecords.recentFor(today)
+        assertEquals(LocalDate.of(2026, 11, 28), rec.endInclusive)
+        assertTrue(rec.endInclusive.isBefore(today))
+        assertTrue(prev.endInclusive.isBefore(rec.start))
+        assertEquals(30, prev.start.datesUntil(prev.endInclusive.plusDays(1)).count().toInt())
+        assertEquals(30, rec.start.datesUntil(rec.endInclusive.plusDays(1)).count().toInt())
+        val c = BaselineCalculator.compare(prev, rec) as BaselineComparison.Compared
+        assertEquals(-25.0, (c.metrics[0].change as MetricChange.Percent).value, 1e-9)
+    }
 }

@@ -55,10 +55,16 @@ fun HomeScreen(
 
     ScreenColumn(title = "안녕하세요") {
         if (settings?.startMode == StartMode.DEMO) OriginTag("예시로 둘러보는 중")
-        if (trip.state == TripState.READY || TripStateMachine.isActive(trip.state)) {
+        if (TripStateMachine.isActive(trip.state)) {
             InfoCard(container = AnsimColors.PrimaryContainer) {
                 Text("진행 중인 모의주행이 있어요", style = MaterialTheme.typography.titleMedium)
                 BigButton("모의주행으로 돌아가기", onClick = onResumeDrive)
+            }
+        } else if (trip.state == TripState.READY) {
+            // 길안내 화면만 열고 출발하지 않은 주행은 '진행 중'으로 표시하지 않는다.
+            InfoCard(container = AnsimColors.PrimaryContainer) {
+                Text("출발 전인 모의주행이 있어요", style = MaterialTheme.typography.titleMedium)
+                SecondaryButton("길안내 화면으로 가기", onClick = onResumeDrive)
             }
         }
         BigButton("어디로 갈까요?", onClick = onWhereTo, modifier = Modifier.heightIn(min = 88.dp))

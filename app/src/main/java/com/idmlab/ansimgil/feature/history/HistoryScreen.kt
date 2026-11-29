@@ -34,6 +34,7 @@ import com.idmlab.ansimgil.ui.ScreenColumn
 import com.idmlab.ansimgil.ui.SectionTitle
 import com.idmlab.ansimgil.ui.formatKm
 import com.idmlab.ansimgil.ui.formatMinutes
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -65,7 +66,7 @@ fun HistoryScreen() {
         }
 
         SectionTitle("예시 자료로 보는 비교")
-        ExampleComparisonCard()
+        ExampleComparisonCard(today = container.clock.now().atZone(container.clock.zone).toLocalDate())
 
         SectionTitle("모의주행 기록")
         if (simulated.isEmpty()) {
@@ -111,8 +112,8 @@ fun HistoryScreen() {
 }
 
 @Composable
-private fun ExampleComparisonCard() {
-    val cmp = BaselineCalculator.compare(ExampleRecords.previous, ExampleRecords.recent)
+private fun ExampleComparisonCard(today: LocalDate) {
+    val cmp = BaselineCalculator.compare(ExampleRecords.previousFor(today), ExampleRecords.recentFor(today))
     InfoCard {
         OriginTag("예시 자료 · 실제 기록 아님")
         if (cmp !is BaselineComparison.Compared) {

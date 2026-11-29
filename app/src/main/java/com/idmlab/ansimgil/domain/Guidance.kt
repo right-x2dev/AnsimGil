@@ -143,6 +143,19 @@ class GuidanceEngine(
         return bestPoint
     }
 
+    /**
+     * 시연 도구(위치 도약 확인): 가장 가까운 단계 안내가 아직 남은 앞쪽 구간에서
+     * 구간까지 [remainingMeters] 남은 진행 거리. 여러 안내 지점을 한 번에 넘기는 데 쓴다.
+     */
+    fun skipAheadPoint(progressMeters: Double, remainingMeters: Double = 150.0): Double? {
+        val closest = config.stages.minByOrNull { it.thresholdMeters } ?: return null
+        return targets
+            .filter { cueKey(sessionId, it.zoneId, closest) !in fired }
+            .map { it.alongMeters - remainingMeters }
+            .filter { it > progressMeters }
+            .minOrNull()
+    }
+
     companion object {
         /** 선택 경로 위에 있고 안내가 켜진 구간만 대상으로 만든다. */
         fun targetsFor(route: List<DiagramPoint>, zones: List<CautionZone>): List<GuidanceTarget> =
