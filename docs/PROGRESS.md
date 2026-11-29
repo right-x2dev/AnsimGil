@@ -346,6 +346,14 @@ T21은 실제 전화 수신이 아니라 알람 끼어들기로 대신 확인함
 
 휴대폰에 설치된 빌드(2026-11-29 23:26)는 지금 master와 같은 코드라 다시 설치하지 않음(dex 작업 UP-TO-DATE).
 
+## 2026-11-30 · GitHub·Notion 정리 업로드 (사용자 요청)
+
+- README '현재 상태'를 2026-11-30 기준으로 갱신(52개 시험 통과, T01~T23 중 21개 통과, P2 보류).
+- `gh repo create right-x2dev/AnsimGil --private` → `git push -u origin master` 성공. 저장소: https://github.com/right-x2dev/AnsimGil (비공개, 기본 브랜치 master). `design` 브랜치는 master에 모두 합쳐져 올리지 않음. 미추적 `gradle/gradle-daemon-jvm.properties`는 올리지 않음.
+- GitHub 릴리스 `v0.1-prototype`: 날짜별 작업·검증 결과·결정·남은 일 요약 + `AnsimGil-v0.1-debug.apk`(14.3MB) 첨부.
+- Notion '소셜벤처 기말 대체 팀프로젝트 / 구현' 아래에 '안드로이드 시제품 개발 진행 정리 (11/25~11/30)' 페이지 생성. 팀원도 보는 곳이라 가족 녹음자 이름·휴대폰 일련번호는 넣지 않음.
+- 화면 녹화·녹음 파일(가족 목소리 포함)은 GitHub·Notion 어디에도 올리지 않음.
+
 ## 다음 세션에서 이어갈 일 (2026-11-30 기준)
 
 현재 상태: 디자인을 `master`에 합침. 휴대폰에 같은 코드의 빌드 설치됨(2026-11-29 23:26).
