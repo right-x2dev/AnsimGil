@@ -355,6 +355,25 @@ T21은 실제 전화 수신이 아니라 알람 끼어들기로 대신 확인함
 - 화면 녹화·녹음 파일(가족 목소리 포함)은 GitHub·Notion 어디에도 올리지 않음.
 - (추가) 사용자 요청으로 Notion 정리 페이지 '새 디자인' 아래에 기기 화면 캡처 6장(홈·경로 비교·길안내 주의 안내·도착·내 기록·가족 공유)을 3장씩 두 줄로 넣음. 올리기 전 9장을 모아 보고 이름·번호 같은 개인 정보가 없음을 확인.
 
+## 2026-11-30 · GitHub 저장소 공개 전환 (사용자 요청)
+
+사용자 결정: 공개 전에 녹음자 이름·휴대폰 일련번호를 예전 커밋까지 지움.
+
+| 명령 | 결과 |
+|---|---|
+| `git bundle create ..\AnsimGil_setup\AnsimGil_backup_before_public_2026-11-30.bundle --all` | 재작성 전 전체 백업 |
+| 점검: 작성자 이메일 | GitHub noreply·Claude noreply만 있음(개인 이메일 없음) |
+| `git -c core.autocrlf=false filter-branch --tree-filter 'sed …' -- --all` | 23개 커밋의 `docs/PROGRESS.md`에서 이름 → '녹음한 가족', 일련번호 → '(일련번호 생략)' |
+| 확인: 재작성 전후 비교 | 바뀐 파일 PROGRESS.md 1개, 3줄만 바뀜. 모든 커밋에서 두 값 0건 |
+| `git push --force-with-lease=master:b118406 origin master` | 강제 푸시 성공(b118406 → f310edd) |
+| `gh release delete v0.1-prototype --cleanup-tag` → `gh release create v0.1-prototype` | 예전 커밋을 가리키던 릴리스·태그를 지우고 새 master에 다시 만듦(APK 다시 첨부) |
+| `gh repo edit --visibility public` | **PUBLIC**. 로그인 없이 저장소·릴리스 페이지 HTTP 200 |
+| 로컬 정리 | `refs/original` 삭제, 합쳐진 `design` 브랜치 삭제 |
+
+- Notion 정리 페이지의 저장소 설명을 '공개 저장소'로 고침.
+- 커밋 번호가 모두 바뀌어 이 기록의 예전 커밋 번호(e7aafb8, 1ec955f 등)는 지금 저장소의 번호와 다름.
+- 남은 점: 커밋 메시지에 남은 `Claude-Session` 링크는 로그인한 본인만 열 수 있는 주소라 그대로 둠.
+
 ## 다음 세션에서 이어갈 일 (2026-11-30 기준)
 
 현재 상태: 디자인을 `master`에 합침. 휴대폰에 같은 코드의 빌드 설치됨(2026-11-29 23:26).
