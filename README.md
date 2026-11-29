@@ -7,6 +7,23 @@
 > Galaxy S10 5G(Android 12) 실기기에서 완료 확인 항목 T01~T23 중 **21개 통과**, T21(실제 전화 수신 — 시험기가 공기계)·T15(실제 주행 기록 없음)만 일부 확인입니다. 장면 A·B를 소리와 함께 화면 녹화해 재생까지 확인했습니다.
 > 실제 위치·지도·날씨(P2)는 비용·외부 전송 검토 후 **보류**로 결정했습니다. 자세한 실행 기록은 [docs/PROGRESS.md](docs/PROGRESS.md)에 있습니다.
 
+## 화면 미리보기
+
+Galaxy S10 5G(Android 12) 실기기 화면, 2026-11-30 캡처. 모든 경로·장소는 앱에 들어 있는 예시 자료입니다.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/1_home.png" width="240" alt="홈 화면"><br><b>① 홈</b><br>목적지 버튼, 출발 전 안내,<br>내가 등록한 주의 구간</td>
+    <td align="center"><img src="docs/screenshots/2_compare.png" width="240" alt="경로 비교 화면"><br><b>② 경로 비교</b><br>기존 18분·8.2km /<br>우회 24분·9.5km</td>
+    <td align="center"><img src="docs/screenshots/3_drive.png" width="240" alt="길안내 화면"><br><b>③ 길안내</b><br>200m 앞 주의 안내<br>(가족 목소리 재생 중)</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/4_arrival.png" width="240" alt="도착 화면"><br><b>④ 도착</b><br>주행 요약·기록 저장,<br>가족에게 이동 계획 알리기</td>
+    <td align="center"><img src="docs/screenshots/5_history.png" width="240" alt="내 기록 화면"><br><b>⑤ 내 기록</b><br>실제 기록과 예시 자료를<br>나눠 표시</td>
+    <td align="center"><img src="docs/screenshots/6_family.png" width="240" alt="가족 공유 화면"><br><b>⑥ 가족 공유</b><br>보낼 항목을 직접 고르고<br>미리보기</td>
+  </tr>
+</table>
+
 ## 기본 정보
 
 | 항목 | 값 |
