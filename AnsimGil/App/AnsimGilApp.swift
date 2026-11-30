@@ -138,9 +138,9 @@ struct OnboardingView: View {
                 }
                 .font(.agBody)
                 .foregroundStyle(AG.text)
-                Text("지금은 앱에 들어 있는 예시 도로로 둘러볼 수 있어요. 위치나 마이크 권한을 묻지 않아요.")
+                Text("로그인 없이 바로 시작할 수 있어요.")
                     .font(.agSub).foregroundStyle(AG.textSub)
-                BigButton("예시로 둘러보기", systemImage: "play.fill") { model.finishOnboarding() }
+                BigButton("시작하기", systemImage: "play.fill") { model.finishOnboarding() }
             }
             .padding(AG.pad)
         }

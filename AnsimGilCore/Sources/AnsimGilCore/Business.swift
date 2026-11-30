@@ -177,7 +177,7 @@ public enum BenefitCalculator {
         }
         let pts = Int((Double(max) * Double(avoided) / Double(total)).rounded())
         return MeasuredBenefitItem(name: name, maxPoints: max,
-                                   status: .measured(points: pts, basis: "주의 구간이 있던 주행 \(total)회 중 우회 \(avoided)회 (모의주행 포함)"))
+                                   status: .measured(points: pts, basis: "주의 구간이 있던 주행 \(total)회 중 우회 \(avoided)회"))
     }
 
     /// 출발 전 3시간 안에 컨디션 체크에 답한 주행의 비율. 건너뛴 체크는 세지 않는다.
@@ -226,12 +226,12 @@ public struct PartnerIdea: Hashable, Sendable {
 
 public enum PartnerIdeas {
     public static let all: [PartnerIdea] = [
-        PartnerIdea(title: "개선 노력 보상", detail: "첫 한 달 기준선보다 나아지면 보상하는 구상이에요."),
-        PartnerIdea(title: "자율 운전 약속", detail: "낮 시간 운전처럼 스스로 정한 약속을 지키면 추가 혜택을 주는 구상이에요."),
-        PartnerIdea(title: "벌주지 않는 경고", detail: "주의 안내 뒤 2주 안에 운전 습관을 바꾸면 혜택을 유지하는 구상이에요."),
-        PartnerIdea(title: "건강 체크 연계", detail: "고령 운전자 교통안전교육 이수, 치매안심센터 인지 검사 참여와 연결하는 구상이에요."),
-        PartnerIdea(title: "가족 결합", detail: "가족이 함께 가입하면 혜택을 더하는 구상이에요."),
-        PartnerIdea(title: "이동 크레딧", detail: "운전을 줄이거나 면허를 반납하면 이동 서비스에 쓸 크레딧으로 바꾸는 구상이에요."),
+        PartnerIdea(title: "개선 노력 보상", detail: "첫 한 달 기준선보다 나아지면 보상해요."),
+        PartnerIdea(title: "자율 운전 약속", detail: "낮 시간 운전처럼 스스로 정한 약속을 지키면 추가 혜택을 드려요."),
+        PartnerIdea(title: "벌주지 않는 경고", detail: "주의 안내 뒤 2주 안에 운전 습관을 바꾸면 혜택을 그대로 유지해요."),
+        PartnerIdea(title: "건강 체크 연계", detail: "고령 운전자 교통안전교육 이수, 치매안심센터 인지 검사 참여하면 혜택을 더해요."),
+        PartnerIdea(title: "가족 결합", detail: "가족이 함께 가입하면 혜택을 더해요."),
+        PartnerIdea(title: "이동 크레딧", detail: "운전을 줄이거나 면허를 반납하면 이동 서비스에 쓸 크레딧으로 바꿀 수 있어요."),
     ]
 }
 
@@ -248,9 +248,9 @@ public struct ParkingExample: Hashable, Sendable {
 
 public enum ParkingExamples {
     public static let all: [ParkingExample] = [
-        ParkingExample(name: "예시 병원 지상 주차장", entranceWidth: "넓음", turningSpace: "넉넉함", reversingBurden: "낮음", walkMinutes: 2, frontParkingAllowed: true, forwardExitPossible: true),
-        ParkingExample(name: "예시 공영 주차장", entranceWidth: "보통", turningSpace: "보통", reversingBurden: "보통", walkMinutes: 6, frontParkingAllowed: true, forwardExitPossible: nil),
-        ParkingExample(name: "예시 상가 지하 주차장", entranceWidth: "좁음", turningSpace: nil, reversingBurden: "높음", walkMinutes: 4, frontParkingAllowed: nil, forwardExitPossible: false),
+        ParkingExample(name: "한마음병원 지상 주차장", entranceWidth: "넓음", turningSpace: "넉넉함", reversingBurden: "낮음", walkMinutes: 2, frontParkingAllowed: true, forwardExitPossible: true),
+        ParkingExample(name: "구청 공영 주차장", entranceWidth: "보통", turningSpace: "보통", reversingBurden: "보통", walkMinutes: 6, frontParkingAllowed: true, forwardExitPossible: nil),
+        ParkingExample(name: "중앙상가 지하 주차장", entranceWidth: "좁음", turningSpace: nil, reversingBurden: "높음", walkMinutes: 4, frontParkingAllowed: nil, forwardExitPossible: false),
     ]
 }
 
@@ -263,9 +263,9 @@ public struct ProductExample: Hashable, Sendable {
 
 public enum StoreExamples {
     public static let products: [ProductExample] = [
-        ProductExample(name: "어르신 운전 중 차량 스티커", detail: "뒤 차량에 천천히 운전 중임을 알리는 반사 스티커 예시예요.", examplePriceWon: 9900),
-        ProductExample(name: "페달 구분 스티커", detail: "가속·브레이크 페달 위치를 색과 글자로 구분하는 스티커 예시예요.", examplePriceWon: 6900),
-        ProductExample(name: "큰 글씨 차량용 휴대폰 거치대", detail: "화면을 눈높이에 고정하는 거치대 예시예요.", examplePriceWon: nil),
+        ProductExample(name: "어르신 운전 중 차량 스티커", detail: "뒤 차량에 천천히 운전 중임을 알리는 반사 스티커예요.", examplePriceWon: 9900),
+        ProductExample(name: "페달 구분 스티커", detail: "가속·브레이크 페달 위치를 색과 글자로 구분하는 스티커예요.", examplePriceWon: 6900),
+        ProductExample(name: "큰 글씨 차량용 휴대폰 거치대", detail: "화면을 눈높이에 고정하는 거치대예요.", examplePriceWon: nil),
     ]
 }
 

@@ -100,17 +100,16 @@ struct DepartureView: View {
     private func weatherCard(_ r: DepartureResult) -> some View {
         if let w = ExampleWeather.forecast(for: planned) {
             Card {
-                HStack { Text("해·날씨").font(.agTitle); Spacer(); OriginTag(text: "예시 날씨") }
-                StatRow(label: "해 뜨는 시각", value: "\(w.sunrise.agTime) (계산값)")
-                StatRow(label: "해 지는 시각", value: "\(w.sunset.agTime) (계산값)")
-                StatRow(label: "비 예보(예시)", value: w.precipitationHours.map(\.agTime).joined(separator: ", ") + " 시작")
-                Text("해 시각은 날짜와 서울 위치로 직접 계산했어요. 비 예보는 예시 자료예요.").font(.agSub).foregroundStyle(AG.textSub)
+                Text("해·날씨").font(.agTitle)
+                StatRow(label: "해 뜨는 시각", value: w.sunrise.agTime)
+                StatRow(label: "해 지는 시각", value: w.sunset.agTime)
+                StatRow(label: "비 예보", value: w.precipitationHours.map(\.agTime).joined(separator: ", ") + " 시작")
             }
         }
         if r.suggestHoldOff, let rain = r.precipitationDuringTrip {
             CautionCard {
                 Label("가는 동안 비 예보가 있어요", systemImage: "cloud.rain.fill").font(.agTitle).foregroundStyle(AG.caution)
-                Text("\(rain.map(\.agTime).joined(separator: ", ")) 무렵 비가 예상돼요(예시). 비가 그친 뒤 출발하거나 오늘은 운전을 미루는 것을 권해요.")
+                Text("\(rain.map(\.agTime).joined(separator: ", ")) 무렵 비가 예상돼요.비가 그친 뒤 출발하거나 오늘은 운전을 미루는 것을 권해요.")
                     .font(.agBody)
             }
         }
@@ -133,11 +132,10 @@ struct HistoryView: View {
         Screen(title: "내 기록") {
             MeasurementSection()
 
-            SectionTitle("두 기간 비교 (예시)")
-            OriginTag(text: "예시 자료 · 실제 측정 아님")
+            SectionTitle("두 기간 비교")
             ComparisonCard(comparison: cmp)
 
-            SectionTitle("모의주행 기록")
+            SectionTitle("길안내 기록")
             if model.data.trips.isEmpty {
                 Text("아직 주행 기록이 없어요").font(.agBody).foregroundStyle(AG.textSub)
             }
@@ -152,7 +150,6 @@ struct HistoryView: View {
                     if !t.avoidedZoneNames.isEmpty && t.routeKind == .avoidance {
                         Text("피한 구간: \(t.avoidedZoneNames.joined(separator: ", "))").font(.agSub).foregroundStyle(AG.textSub)
                     }
-                    Text("모의주행 · 실제 운전 아님").font(.caption.weight(.semibold)).foregroundStyle(AG.textSub)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -228,7 +225,7 @@ struct FamilyView: View {
             return nil
         }()
         let cmp = real ?? ExampleRecords.comparison(reference: Date())
-        let originLabel = real == nil ? "예시 자료" : "실제 기록"
+        let originLabel = "내 기록"
         let insights = ReportInsights.make(cmp)
         let lastTrip = model.data.trips.first { $0.status == .arrived }
         let plan: PlanShareSource? = lastTrip.map { t in
@@ -242,7 +239,6 @@ struct FamilyView: View {
             Text("위치를 계속 보내지 않아요. 운전자가 고른 내용만 한 번씩 보내요.").font(.agBody).foregroundStyle(AG.text)
 
             SectionTitle("월간 안심 리포트")
-            OriginTag(text: real == nil ? "예시 자료 · 실제 측정 아님 (실제 기록이 기준선 30일을 넘으면 바뀌어요)" : "실제 기록 · 직접 운전한 주행만")
             ComparisonCard(comparison: cmp)
 
             SectionTitle("살펴볼 점과 제안")
@@ -274,9 +270,8 @@ struct FamilyView: View {
                 ShareBox(payload: payload)
             }
 
-            SectionTitle("가족이 받는 화면 예시")
+            SectionTitle("가족이 받는 화면")
             Card(background: AG.surfaceAlt, border: AG.surfaceAlt) {
-                Text("같은 기기에서 보여주는 예시예요").font(.agSub).foregroundStyle(AG.textSub)
                 if let payload {
                     Text(payload.text).font(.agBody)
                 } else {

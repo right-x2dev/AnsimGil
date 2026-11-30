@@ -7,8 +7,8 @@ public enum DemoScenario {
     public static let version = 1
 
     public static let home = Place(id: "place_home", name: "우리 집", kind: .home, point: DiagramPoint(0, 0), origin: .fixture)
-    public static let hospital = Place(id: "place_hospital", name: "예시 병원", kind: .hospital, point: DiagramPoint(8200, 0), origin: .fixture)
-    public static let market = Place(id: "place_market", name: "예시 시장", kind: .market, point: DiagramPoint(3000, -1500), origin: .fixture)
+    public static let hospital = Place(id: "place_hospital", name: "한마음병원", kind: .hospital, point: DiagramPoint(8200, 0), origin: .fixture)
+    public static let market = Place(id: "place_market", name: "중앙시장", kind: .market, point: DiagramPoint(3000, -1500), origin: .fixture)
 
     public static let places: [Place] = [hospital, market, home]
 

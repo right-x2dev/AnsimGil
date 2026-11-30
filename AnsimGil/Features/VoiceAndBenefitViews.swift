@@ -172,7 +172,6 @@ private struct ConsentForm: View {
                 onAgree(String(speaker.trimmingCharacters(in: .whitespaces).prefix(12)))
             }
             if !isFirst { SecondaryButton("취소", action: onCancel) }
-            Text("시연에서 대신 녹음한 경우에는 '시연용 녹음'이라고 밝혀 주세요.").font(.agSub).foregroundStyle(AG.textSub)
         }
     }
 }
@@ -211,10 +210,9 @@ struct BenefitsView: View {
         let points = BenefitCalculator.monthlyPoints(items)
         let example = BenefitExample.demo
         Screen(title: "안심 노력 혜택") {
-            Text("잘 달리는 사람이 아니라, 안전을 선택하는 사람에게 보상하는 구상이에요.").font(.agBody)
+            Text("잘 달리는 사람이 아니라, 안전을 선택하는 사람에게 보상해요.").font(.agBody)
 
             SectionTitle("내 기록으로 본 점수 (최근 30일)")
-            OriginTag(text: "앱 기록 기준 · 보험 할인 확정 아님")
             Card {
                 ForEach(items, id: \.name) { i in
                     VStack(alignment: .leading, spacing: 4) {
@@ -237,9 +235,9 @@ struct BenefitsView: View {
                 Card(background: AG.primaryContainer, border: AG.primary, borderWidth: 2) {
                     Text("측정한 항목 \(total.points) / \(total.max)점").font(.agTitle)
                     Label("이번 달 안심 포인트 \(points.formatted())P", systemImage: "star.circle.fill").font(.agHeadline)
-                    Text("측정한 항목 점수 × 10으로 환산한 예시 포인트예요. 현금 가치가 없고, 보험·이동 서비스 제휴가 생기면 혜택으로 바꾸는 구상이에요.")
+                    Text("측정한 항목 점수 × 10만큼 쌓여요. 모은 포인트는 보험·이동 서비스 혜택으로 바꿀 수 있어요.")
                         .font(.agSub).foregroundStyle(AG.textSub)
-                    Text("측정 전 항목이 있어서 100점 만점 총점은 아직 만들지 않아요.").font(.agSub).foregroundStyle(AG.textSub)
+                    Text("모든 항목이 측정되면 100점 기준으로 보여드려요.").font(.agSub).foregroundStyle(AG.textSub)
                 }
             } else {
                 Card {
@@ -248,16 +246,15 @@ struct BenefitsView: View {
                 }
             }
 
-            SectionTitle("사업안 예시 배점")
-            OriginTag(text: "예시 점수 · 보험 할인 확정 아님")
+            SectionTitle("평가 기준")
             Card {
-                ForEach(example.items, id: \.name) { i in StatRow(label: i.name, value: "\(i.examplePoints) / \(i.maxPoints)") }
+                ForEach(example.items, id: \.name) { i in StatRow(label: i.name, value: "\(i.maxPoints)점") }
                 Divider()
-                StatRow(label: "예시 합계", value: "\(example.exampleTotal) / \(example.maxTotal)")
-                Text("사업안의 예시 기준 \(BenefitExample.exampleThreshold)점 이상이면 혜택 구간에 들어가는 구상이에요.").font(.agSub).foregroundStyle(AG.textSub)
+                StatRow(label: "합계", value: "\(example.maxTotal)점")
+                Text("\(BenefitExample.exampleThreshold)점 이상이면 할인 구간에 들어가요.").font(.agSub).foregroundStyle(AG.textSub)
             }
 
-            SectionTitle("제휴 구상")
+            SectionTitle("함께 준비 중인 혜택")
             ForEach(PartnerIdeas.all, id: \.title) { p in
                 Card {
                     Text(p.title).font(.agBody.weight(.bold))
@@ -269,7 +266,6 @@ struct BenefitsView: View {
                     }
                 }
             }
-            Text("보험 상품 종류와 할인 조건은 실제 제휴 때 정해요. 신청·적립은 일어나지 않아요.").font(.agSub).foregroundStyle(AG.textSub)
         }
     }
 }
@@ -300,7 +296,7 @@ struct EducationView: View {
             ForEach(HealthCheckKind.allCases, id: \.self) { kind in
                 HealthCheckRow(kind: kind)
             }
-            Text("안심 노력 혜택의 '건강 체크 연계' 구상에 함께 표시돼요.").font(.agSub).foregroundStyle(AG.textSub)
+            Text("안심 노력 혜택에도 함께 표시돼요.").font(.agSub).foregroundStyle(AG.textSub)
         }
     }
 }

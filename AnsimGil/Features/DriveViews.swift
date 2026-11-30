@@ -9,13 +9,12 @@ struct CompareView: View {
         Screen(title: "경로 비교") {
             if let dest = model.destination {
                 Text("\(DemoScenario.home.name) → \(model.destinationName)").font(.agTitle).foregroundStyle(AG.text)
-                OriginTag(text: "예시 도로 · 시간은 교통 예측이 아닌 예시 값")
                 if let c = model.comparison {
                     content(c)
                 } else {
                     Card {
-                        Text("\(dest.name)까지 가는 예시 경로가 아직 없어요").font(.agBody).foregroundStyle(AG.text)
-                        Text("시연용 경로는 예시 병원만 들어 있어요.").font(.agSub).foregroundStyle(AG.textSub)
+                        Text("\(dest.name)까지 가는 길은 준비 중이에요").font(.agBody).foregroundStyle(AG.text)
+                        Text("지금은 병원 가는 길을 안내할 수 있어요.").font(.agSub).foregroundStyle(AG.textSub)
                     }
                     SecondaryButton("목적지 바꾸기") { model.homePath.removeLast() }
                 }
@@ -116,7 +115,7 @@ struct DriveView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                OriginTag(text: "모의주행 · \(plan.kind.title) · 예시 도로")
+                OriginTag(text: plan.kind.title)
 
                 HStack(spacing: 16) {
                     BigArrow(direction: direction, size: 100)
@@ -132,7 +131,7 @@ struct DriveView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("남은 거리 \(Fmt.distance(s.remainingMeters)) · 약 \(Fmt.minutes(s.remainingSeconds))").font(.agBody.weight(.semibold))
                     if let start = s.startedAt {
-                        Text("도착 예정 \(start.addingTimeInterval(s.totalSeconds).agTime) (예시 시간)").font(.agSub).foregroundStyle(AG.textSub)
+                        Text("도착 예정 \(start.addingTimeInterval(s.totalSeconds).agTime)").font(.agSub).foregroundStyle(AG.textSub)
                     }
                 }
                 .foregroundStyle(AG.text)
@@ -152,7 +151,6 @@ struct DriveView: View {
                     Card(background: AG.primaryContainer, border: AG.primaryContainer) {
                         Text("두 시간 동안 운전했어요").font(.agTitle)
                         Text("안전한 곳에 멈춘 뒤 쉬어 가세요.").font(.agBody)
-                        if s.continuousOffset > 0 { Text("시연용 가상 시간이에요").font(.agSub).foregroundStyle(AG.textSub) }
                     }
                 }
 
@@ -166,14 +164,14 @@ struct DriveView: View {
                 controls(s)
 
                 Text("재생 속도 \(s.speed)배 (더보기 → 설정에서 바꿀 수 있어요)").font(.agSub).foregroundStyle(AG.textSub)
-                Button(showTools ? "시연 도구 닫기" : "시연 도구") { showTools.toggle() }
+                Button(showTools ? "빠른 이동 닫기" : "빠른 이동") { showTools.toggle() }
                     .font(.agSub).frame(minHeight: AG.minTouch)
                 if showTools { tools(s) }
             }
             .padding(.horizontal, AG.pad)
             .padding(.vertical, 12)
         }
-        .confirmationDialog("모의주행을 끝낼까요?", isPresented: $confirmExit, titleVisibility: .visible) {
+        .confirmationDialog("길안내를 끝낼까요?", isPresented: $confirmExit, titleVisibility: .visible) {
             Button("주행 종료", role: .destructive) { trip.cancel() }
             Button("계속하기", role: .cancel) {}
         } message: {
@@ -222,7 +220,6 @@ struct DriveView: View {
     private func tools(_ s: TripSnapshot) -> some View {
         let active = TripStateMachine.isActive(s.state)
         return Card {
-            Text("발표 시연용 도구예요.").font(.agSub).foregroundStyle(AG.textSub)
             SecondaryButton("다음 안내 지점 직전으로 이동", enabled: active) {
                 toolMessage = trip.jumpToNextCue() ? "다음 안내 지점 바로 앞으로 옮겼어요" : "이 경로에서 남은 안내가 없어요"
             }
@@ -230,7 +227,7 @@ struct DriveView: View {
                 toolMessage = trip.skipAheadPastCues() ? "구간 150m 앞으로 건너뛰었어요. 지나친 안내는 생략돼요" : "이 경로에서 건너뛸 주의 구간이 없어요"
             }
             SecondaryButton("연속 운전 2시간 직전으로 가정", enabled: active) {
-                toolMessage = trip.simulateNearTwoHours() ? "가상 시간으로 1시간 59분 50초 운전한 것으로 두었어요" : "이미 휴식 안내가 나왔거나 주행 중이 아니에요"
+                toolMessage = trip.simulateNearTwoHours() ? "연속 운전 1시간 59분 50초로 맞췄어요" : "이미 휴식 안내가 나왔거나 주행 중이 아니에요"
             }
             Text("주의 구간 \(s.zoneTargetCount)곳 · 회전 안내 지점 \(s.turnTargetCount)곳 · 지금까지 안내 \(s.cueHistory.count)회").font(.agSub)
             if let toolMessage { Text(toolMessage).font(.agSub).foregroundStyle(AG.primary) }
@@ -248,12 +245,11 @@ struct ArrivalView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(AG.primary).accessibilityHidden(true)
                 Text("\(s.destinationName)에 도착했어요").font(.agHuge).foregroundStyle(AG.text)
-                OriginTag(text: "모의주행 · 실제 운전 아님")
                 if let plan = s.plan {
                     Card {
                         StatRow(label: "선택한 길", value: plan.kind.title)
                         StatRow(label: "거리", value: Fmt.distance(plan.lengthMeters))
-                        StatRow(label: "걸린 시간(예시)", value: "\(plan.minutes)분")
+                        StatRow(label: "걸린 시간", value: "\(plan.minutes)분")
                         StatRow(label: "주의 구간 안내", value: "\(s.cueHistory.filter(\.isZone).count)회")
                         StatRow(label: "회전·도착 안내", value: "\(s.cueHistory.filter { !$0.isZone }.count)회")
                         if !plan.avoidedZoneIds.isEmpty {

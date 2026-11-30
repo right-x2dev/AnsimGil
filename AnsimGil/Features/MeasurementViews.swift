@@ -10,7 +10,7 @@ struct MeasurementSection: View {
 
     var body: some View {
         let trips = model.data.measuredTrips
-        SectionTitle("실제 운전 기록")
+        SectionTitle("운전 기록")
         controlCard
         if let live = measurement.live { liveCard(live) }
         ForEach(model.pendingConfirmations) { t in confirmCard(t) }
@@ -52,13 +52,8 @@ struct MeasurementSection: View {
                     }
                 }
             }
-            if let s = measurement.lastSignal {
-                Text("마지막 위치 신호: 시속 \(s.speed >= 0 ? "\(Int(s.speed * 3.6))km" : "알 수 없음") · 정확도 \(s.accuracy >= 0 ? "\(Int(s.accuracy))m" : "알 수 없음") · \(Int(s.age))초 전")
-                    .font(.caption).foregroundStyle(AG.textSub)
-            }
             if let msg = measurement.lastMessage { Text(msg).font(.agSub).foregroundStyle(AG.primary) }
-            SecondaryButton("샘플 주행으로 시험해 보기", systemImage: "play.circle") { measurement.replaySample() }
-            Text("앱에 들어 있는 시험용 주행 자료를 같은 규칙으로 계산해요. 점수·비교에는 쓰지 않아요.").font(.caption).foregroundStyle(AG.textSub)
+            SecondaryButton("샘플 주행 불러오기", systemImage: "play.circle") { measurement.replaySample() }
         }
     }
 
@@ -102,7 +97,6 @@ struct MeasurementSection: View {
                 Text("30일이 지나면 최근 30일과 비교해 다른 사람이 아닌 '평소의 나'와 달라진 점을 보여줘요.").font(.agSub).foregroundStyle(AG.textSub)
             }
         case let .compared(c):
-            OriginTag(text: "실제 기록 · 직접 운전한 주행만")
             ComparisonCard(comparison: c)
         }
     }
@@ -138,7 +132,7 @@ struct MeasurementSection: View {
     }
 
     private func tag(_ t: MeasuredTrip) -> String {
-        if t.origin == .fixture { return "시험용 샘플 · 실제 운전 아님" }
+        if t.origin == .fixture { return "샘플 주행" }
         switch t.driverConfirmed {
         case true?: return "직접 운전"
         case false?: return "동승 · 기록에서 제외"

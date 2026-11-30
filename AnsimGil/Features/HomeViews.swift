@@ -32,7 +32,7 @@ struct HomeView: View {
             Card(background: AG.primaryContainer, border: AG.primaryContainer) {
                 Label("출발 전 안내", systemImage: "sun.horizon.fill").font(.agTitle).foregroundStyle(AG.text)
                 if let sunset = SunCalculator.sunset(on: Date()) {
-                    Text("오늘 해 지는 시각 \(sunset.agTime) (서울 기준 계산)").font(.agBody).foregroundStyle(AG.text)
+                    Text("오늘 해 지는 시각 \(sunset.agTime)").font(.agBody).foregroundStyle(AG.text)
                 }
                 Text("출발 시간과 컨디션을 30초만 확인해 보세요.").font(.agSub).foregroundStyle(AG.textSub)
                 SecondaryButton("출발 시간·컨디션 확인", systemImage: "clock") { model.homePath.append(.departure) }
@@ -104,9 +104,9 @@ struct DestinationView: View {
 
     var body: some View {
         Screen(title: "목적지") {
-            SectionTitle("예시 장소")
+            SectionTitle("자주 가는 곳")
             ForEach(DemoScenario.places) { p in
-                SecondaryButton(p.name + (DemoScenario.candidates(to: p.id).isEmpty ? " (경로 예시 없음)" : "")) {
+                SecondaryButton(p.name + (DemoScenario.candidates(to: p.id).isEmpty ? " (준비 중)" : "")) {
                     model.chooseDestination(p)
                     model.homePath.append(.compare)
                 }
@@ -142,8 +142,7 @@ struct DestinationView: View {
                     if let p = DemoScenario.place(target) { model.addFavorite(name: newName, target: p); newName = "" }
                 }
             }
-            Text("실제 주소 검색은 아직 연결하지 않았어요.").font(.agSub).foregroundStyle(AG.textSub)
-        }
+                    }
     }
 }
 
@@ -160,7 +159,7 @@ struct ZoneListView: View {
             ForEach(model.data.zones) { z in
                 Button { onEdit(z.id) } label: { ZoneRow(zone: z) }.buttonStyle(.plain)
             }
-            RoadDiagram(zones: model.data.zones, accessibilityText: "등록한 구간 \(model.data.zones.count)곳이 표시된 예시 도로 그림")
+            RoadDiagram(zones: model.data.zones, accessibilityText: "등록한 구간 \(model.data.zones.count)곳이 표시된 도로 그림")
         }
     }
 }
@@ -197,7 +196,7 @@ struct ZoneEditView: View {
                                 if let s = Geometry.snapToRoads(DemoScenario.roadPolylines, p), s.distance < 600 { point = s.point }
                             })
                 Text("그림에서 도로를 누르면 가장 가까운 도로 위 지점이 골라져요.").font(.agSub).foregroundStyle(AG.textSub)
-                SecondaryButton("예시 위치 쓰기: \(DemoScenario.j01Name)", systemImage: "mappin") {
+                SecondaryButton("\(DemoScenario.j01Name) 바로 고르기", systemImage: "mappin") {
                     point = DemoScenario.j01Point
                     if name.trimmingCharacters(in: .whitespaces).isEmpty { name = DemoScenario.j01Name }
                 }
