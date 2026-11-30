@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- 앱 표시 이름. 확정 브랜드명이 아니며 이 값 하나로 관리한다. -->
-    <string name="app_name">안심길</string>
-</resources>
