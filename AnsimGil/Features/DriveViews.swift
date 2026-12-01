@@ -241,6 +241,7 @@ struct ArrivalView: View {
 
     var body: some View {
         let s = trip.snap
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(AG.primary).accessibilityHidden(true)
@@ -260,6 +261,7 @@ struct ArrivalView: View {
                             .font(.agSub).foregroundStyle(s.savedRecordId != nil ? AG.textSub : AG.error)
                     }
                     PlanSharePanel(plan: plan, destinationName: s.destinationName)
+                        .id("share")
                 }
                 BigButton("홈으로", systemImage: "house.fill") {
                     trip.clear()
@@ -274,6 +276,13 @@ struct ArrivalView: View {
                 }
             }
             .padding(AG.pad)
+        }
+        .task {
+            // 자동 시연: 잠시 요약을 보여준 뒤 공유 카드로 내려간다.
+            guard model.demoShare else { return }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            withAnimation(.easeInOut(duration: 0.8)) { proxy.scrollTo("share", anchor: .top) }
+        }
         }
     }
 }
@@ -297,6 +306,14 @@ struct PlanSharePanel: View {
             LabeledToggle(title: "구간 이름", isOn: $sel.zoneNames)
             LabeledToggle(title: "주의하는 이유", isOn: $sel.zoneReasons)
             ShareBox(payload: payload)
+        }
+        .task {
+            // 자동 시연: 두 항목을 차례로 켜서 미리보기 문장을 보여준다.
+            guard model.demoShare else { return }
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            withAnimation { sel.routeChoice = true }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            withAnimation { sel.destinationName = true }
         }
     }
 }

@@ -136,6 +136,12 @@ final class TripController: ObservableObject {
         return true
     }
 
+    /// 자동 시연용: 진행 위치를 옮긴다(지난 안내는 엔진 규칙대로 생략된다).
+    func seek(to progress: Double) {
+        guard TripStateMachine.isActive(snap.state) else { return }
+        move(to: progress)
+    }
+
     private func move(to progress: Double) {
         audio.stopAll()
         snap.progressMeters = progress

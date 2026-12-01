@@ -189,8 +189,8 @@
 				DEVELOPMENT_TEAM = W7H77G54ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "안심길";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "가족 목소리 안내를 녹음할 때만 마이크를 사용해요. 녹음은 이 휴대폰 안에만 저장돼요.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "운전 기록을 켰을 때, 앱 화면이 켜져 있는 동안 속도 변화(급가속·급감속)와 주행 거리를 계산하는 데만 위치를 사용해요. 위치는 저장하거나 밖으로 보내지 않아요.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "가족 목소리 안내를 녹음할 때만 마이크를 사용해요. 녹음은 이 휴대폰 안에만 저장돼요.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -218,8 +218,8 @@
 				DEVELOPMENT_TEAM = W7H77G54ZJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "안심길";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "가족 목소리 안내를 녹음할 때만 마이크를 사용해요. 녹음은 이 휴대폰 안에만 저장돼요.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "운전 기록을 켰을 때, 앱 화면이 켜져 있는 동안 속도 변화(급가속·급감속)와 주행 거리를 계산하는 데만 위치를 사용해요. 위치는 저장하거나 밖으로 보내지 않아요.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "가족 목소리 안내를 녹음할 때만 마이크를 사용해요. 녹음은 이 휴대폰 안에만 저장돼요.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;

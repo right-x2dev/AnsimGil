@@ -272,6 +272,12 @@ struct ZoneEditView: View {
     private func load() {
         guard !loaded else { return }
         loaded = true
+        if zoneId == nil, model.demoPrefillZone {
+            name = DemoScenario.j01Name
+            point = DemoScenario.j01Point
+            if let p = model.data.voiceProfiles.first { voice = .family; familyVoiceId = p.id }
+            return
+        }
         guard let id = zoneId, let z = model.zone(id) else { return }
         name = z.name; point = z.point; radius = z.radiusMeters; reason = z.reason
         customReason = z.customReason ?? ""; memo = z.memo; avoid = z.avoidEnabled; guide = z.guidanceEnabled; voice = z.voiceChoice

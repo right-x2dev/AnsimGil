@@ -7,6 +7,7 @@ struct AnsimGilApp: App {
     @StateObject private var audio: AudioService
     @StateObject private var trip: TripController
     @StateObject private var measurement: MeasurementController
+    @StateObject private var demo: DemoDirector
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -15,8 +16,10 @@ struct AnsimGilApp: App {
         a.clipLookup = { [weak m] phrase, id in m?.voiceClip(for: phrase, profileId: id) }
         _model = StateObject(wrappedValue: m)
         _audio = StateObject(wrappedValue: a)
-        _trip = StateObject(wrappedValue: TripController(model: m, audio: a))
         _measurement = StateObject(wrappedValue: MeasurementController(model: m))
+        let t = TripController(model: m, audio: a)
+        _trip = StateObject(wrappedValue: t)
+        _demo = StateObject(wrappedValue: DemoDirector(model: m, trip: t, audio: a))
     }
 
     var body: some Scene {
@@ -26,6 +29,8 @@ struct AnsimGilApp: App {
                 .environmentObject(audio)
                 .environmentObject(trip)
                 .environmentObject(measurement)
+                .environmentObject(demo)
+                .task { if DemoDirector.requestedAtLaunch, model.data.onboarded { await demo.run() } }
                 .tint(AG.primary)
         }
         .onChange(of: scenePhase) { _, phase in
@@ -33,7 +38,7 @@ struct AnsimGilApp: App {
                 measurement.appBecameActive()
             } else {
                 // 홈 이동·화면 잠금·전화: 모의주행을 멈추고, 돌아오면 사용자가 직접 다시 출발한다.
-                trip.onAppBackground()
+                if !demo.running { trip.onAppBackground() }
                 if phase == .background { measurement.appWentInactive() }
             }
         }

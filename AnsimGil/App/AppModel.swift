@@ -121,6 +121,9 @@ final class AppModel: ObservableObject {
     @Published var homePath: [HomeRoute] = []
     @Published var morePath: [MoreRoute] = []
     @Published var showDrive = false
+    // 자동 시연
+    @Published var demoPrefillZone = false
+    @Published var demoShare = false
 
     // 이번 계획
     @Published var destination: Place?

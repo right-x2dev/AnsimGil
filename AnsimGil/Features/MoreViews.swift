@@ -118,6 +118,7 @@ struct StoreView: View {
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var demo: DemoDirector
     @EnvironmentObject var audio: AudioService
     @EnvironmentObject var trip: TripController
     @State private var confirmReset = false
@@ -154,6 +155,15 @@ struct SettingsView: View {
             Card {
                 StatRow(label: "마이크", value: "녹음할 때만 물어봐요")
                 StatRow(label: "위치", value: "운전 기록을 켤 때만 물어봐요")
+            }
+
+            SectionTitle("발표 영상")
+            Card {
+                Text("화면 기록을 켠 뒤 누르면, 앱이 약 1분 동안 핵심 장면을 스스로 보여줘요.").font(.agSub).foregroundStyle(AG.textSub)
+                BigButton(demo.running ? "자동 시연 중…" : "자동 시연 시작", systemImage: "play.rectangle.fill", enabled: !demo.running) {
+                    Task { await demo.run(startDelay: 2.5) }
+                }
+                Text("주의 구간·길안내 기록은 처음 상태로 돌아가요. 녹음은 남아요.").font(.caption).foregroundStyle(AG.textSub)
             }
 
             SectionTitle("자료")
